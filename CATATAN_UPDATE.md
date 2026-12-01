@@ -1,0 +1,151 @@
+# Catatan Update Accurant Arena
+
+## v15 (1 Des 2026)
+
+| Bagian | Sekarang |
+|---|---|
+| Karakter | Tidak dibeli lagi. Semua karakter terbuka sejak awal, kecuali **Imperium Military** (Vanguard, Sentinel, Imperator) yang terbuka di **level akun 10**. Pilihan karakter gratis di awal dihapus. Atur di `js/unlocks.js` (`IMPERIUM_UNLOCK_LEVEL`). |
+| Beranda | Menu **Koleksi** dan **Museum lama** dihapus. Menu baru **Daftar** (semua karakter per wilayah & kedudukan, stat, skill; tanpa beli). |
+| Toko | **Toko Karakter** dihapus. Ramuan jadi ditata ulang: tab Minum/Lempar + Tahap I-III, kartu dalam satu kisi (tidak perlu geser ke samping). Alat Bantu/Tiket/Kunci jadi tiga kotak kecil. |
+| Museum | **Museum Artefak** baru: gedung + tombol Masuk, ruangan buram dengan "Artefact :" dan 3 kasta. **Cataclysm** berisi 10 artefak bergambar (ketuk untuk detail). **Nightmare** & **Extinction** terkunci ("Kamu belum bisa masuk"). Data di `js/museum.js`, gambar di `assets/museum/`. Museum hanya memamerkan: artefak belum bisa dibeli/dipakai. |
+| Arena | Nama panjang di papan nama (Oleander, Alexandru) tidak lagi terpotong di tengah kata. |
+
+## Update 3
+
+| Karakter | Skill | Sekarang |
+|---|---|---|
+| Ruben | S3 Barrier Fire | Tiap kali diserang, penyerang kena balik 20% max HP Ruben (2 giliran) |
+| Leon | S6 | Damage musuh dibalikkan **1,5x** |
+| Gloo | S2 | Damage yang diterima dipantulkan ke **seluruh tim penyerang**, dibagi rata |
+| Garan | S6 Zona Gravitasi | Dadu: 1 = lemah (x0,5, tanpa damage berjalan) · 2-3 = normal · 4-5 = x1,5 · 6 = x2 + stun semua musuh. Dadu tampil di layar |
+| Annerose | S4 | Tanda kematian: batas eksekusi Curse of Death +25% per tanda (maks 4 = 2x) |
+| Milhyea | S6 Deadly Eye | Hanya bisa dipakai ke musuh yang sudah **terkunci** oleh S2 |
+
+Ubah tabel dadu Garan di `DICE_TABLE` (mechanics.js), besar tanda kematian di `DEATHMARK_STEP` / `DEATHMARK_MAX` (battle.js).
+
+## Update 2 — sesuai jawaban & kartu
+
+| Karakter | Skill | Sekarang |
+|---|---|---|
+| Kaiser | S6 | Damage semua musuh + **semua stat** (ATK, DEF, SPD) musuh turun 50% energi yang dipakai, **3 giliran** |
+| Kaiser | S2 Kristal Menjalar | Kena 1 musuh lalu **menjalar ke musuh di sebelahnya** |
+| Mircea | S2, S3 | Semburan Lava (-600, 1 musuh), Lahar Terjun (-1000, 1 musuh), dari kartu versi pertama |
+| ? | S1-S6 | Sesuai kartu: Dingin (-100 semua + beku 1x), Cerah (+400 tim), Panas (-500), Hujan Petir (-400 **netral**), Badai Gelap (-700), Berantakan (-1000) |
+| Clay | S5 | 2x damage terakhir yang diterima, dihantamkan ke 1 musuh |
+| Clay | S6 | Meniru **semua 6 skill** 1 musuh selama 4 kesempatan (Clay punya 12 skill) |
+| Clefa | S5 | Pemain **memilih** skill 1-5 musuh untuk disegel 2 giliran |
+| Loki | S1 | Musuh pengguna **sihir** tidak bisa bermain 2 giliran |
+| Loki | S4 | HP (sisa & max) tim **x2** selama 3 giliran, lalu sisa HP dibagi 2 |
+| Loki | S5 | Semua ability 1 sekutu x2 (2 giliran), Loki tidak bisa bermain 2 giliran |
+| Loki | S6 | Semua ability musuh x0,5 dan tim x1,5 selama 3 giliran |
+| Vloryn | S4 | HP semua sekutu **disetarakan** dengan HP Vloryn saat itu |
+| Vloryn | S5 | HP Vloryn dan 1 sekutu **bertukar** |
+| Vloryn | S6 | Menghidupkan 1 sekutu (1000 di kartu), **tanpa** potong HP Vloryn |
+| Angel | S6 | Sesuai kartu: menghidupkan 1 sekutu (+300) lalu **sekutu itu langsung bermain** |
+
+"Pass off" di kartu aku baca sebagai: giliran langsung berganti seperti biasa (tidak ada main lagi).
+
+
+## 1. Skill disesuaikan dengan tulisannya
+
+| Karakter | Skill | Sekarang |
+|---|---|---|
+| Kaiser | S6 Pembentangan Kerajaan Iceland | Bukan racun lagi. Damage ke semua musuh, lalu ATK & DEF musuh turun sebesar 50% energi yang dipakai, 5 giliran. **(bentuk nerf = tebakan)** |
+| Mala | S4 Area Musuh Full Sampah | Racun + musuh **tidak bisa disembuhkan** 4 giliran |
+| Sam | S6 Tebasan Lautan Api | Bakar **selama Sam hidup** |
+| Shelly | S6 Tinta Snowman Permanent | Racun **selama Shelly hidup** |
+| Danzo | S6 Pasukan Alien | Serangan berjalan **selama Danzo hidup** |
+| Quinn | S6 Domain: Legion Play | ATK, DEF, SPD semuanya naik 1,5x |
+| Eugeo | S3 Sinar Pedang Suci | Heal hanya Eugeo + sekutu di sebelahnya |
+| Peter | S5 Badai Cahaya Anugrah | Serang semua + pulihkan HP sendiri |
+| Nicolay | S1 Petir Nyarar | Merambat ke 2 musuh dekat |
+| Leon | S6 Lukisan Cincin Pembalik Damage | Kebal 1 giliran + damage dipantulkan penuh |
+| Napoleon | S4 Bayangan Cermin | Damage yang masuk berkurang 50% (2 giliran) |
+| Clefa | S6 Segel Mata Iblis | Skill 6 musuh **disegel sampai Clefa kalah** |
+| Clefa | S5 Segel Suci | Skill terkuat musuh disegel 2 giliran **(tebakan)** |
+| Victor | S6 Pengendalian Jiwa Musuh | Musuh dilukai ATK-nya sendiri |
+| Dinara | S6 Sweet Garden | Kolam heal besar dibagi rata + timmu main lagi |
+| Loki | S6 Penghakiman Tidak Adil | Musuh -50% damage **dan** tim +50% damage |
+| Loki | S1 Penekanan Mana Musuh | Energi musuh -30% **(tebakan)** |
+| Loki | S4 Kelipatan Pertahanan | Perisai = max HP tiap sekutu, 3 giliran **(tebakan durasi)** |
+| Milhyea | Semua serangan | Menembus DEF (sesuai catatan kartu); S6 +50% ke target terkunci **(tebakan)** |
+| Vloryn | S5 Pertukaran Jiwa | Tukar persentase HP dengan sekutu **(tebakan)** |
+| Ruben S3 / Gloo S2 | Barrier Fire / Pantulan Slime | Perisai + pantul 50% / 30% **(tebakan persen)** |
+| Ficarne | S4 Pasukan Bayangan | +50% kalau musuh tinggal 1 **(tebakan besar bonus)** |
+| Garan | S6 Zona Gravitasi | Lempar dadu 1-6, kekuatan ikut dadu **(tebakan)** |
+| Clay | S2-S6 | Sistem peniruan: perisai dari damage terakhir, tiru skill musuh berikutnya / sebelumnya / persis, balas 2x **(tebakan)** |
+
+**Masih menunggu konsep:** Mircea S2 & S3, semua skill "?", arti "-200" (Garan S5), "-400" (Kanae S6), bonus pengantin (Lylia S1), Kaiser S2, Annerose S4.
+
+Di `js/charactersExtra.js`, skill tebakan diberi komentar `/* TEBAKAN */` dan yang menunggu diberi `/* MENUNGGU */`.
+
+## 2. Biaya energi dihitung dari kegunaan
+Biaya tidak lagi naik per urutan slot. Rumusnya ada di `finalizeSkillCosts()` (charactersExtra.js):
+- nilai skill = damage x jumlah target + heal + perisai + stun + buff/debuff + racun + efek khusus
+- biaya = (15 + 52 x nilai) x pengali kedudukan (Mutation x0,7, Confer = % dari Energy)
+- Artifact: max Charge = 2x skill termahal
+
+Ubah `COST_BASE` / `COST_PER_VALUE` untuk membuat semua skill lebih murah/mahal sekaligus.
+
+## 3. Arena beranimasi (`js/arenaFx.js`)
+Latar hidup (siluet kastil, kabut, bara, rune berputar, kilat, obor), efek serangan per elemen
+(api, es, petir, alam, air, bayangan, cahaya, angin, darah, besi), dan sorotan sinematik untuk skill 6.
+
+## 4. Kode dirapikan
+- Fungsi lama di battle.js yang sudah diganti mechanics.js dihapus (tidak ada lagi dua versi).
+- File/kode mati dihapus: lobby.js, tombol layar penuh, CSS hero lobi, fungsi kosong.
+- Komentar yang sudah tidak benar diperbarui.
+- Video lobi dikecilkan dari 52 MB jadi 0,8 MB (1280px).
+
+## Tabel biaya baru
+| Karakter | Kedudukan | Max | S1 | S2 | S3 | S4 | S5 | S6 |
+|---|---|---|---|---|---|---|---|---|
+| Nowrt | Senior | 420 Mana | 60 | 95 | 100 | 130 | 185 | 150 |
+| Venesa | Junior | 460 Mana | 50 | 125 | 100 | 120 | 250 | 245 |
+| Zaenal | Junior | 400 Mana | 60 | 80 | 120 | 140 | 140 | 85 |
+| Rumia | Senior | 560 Mana | 75 | 100 | 110 | 200 | 195 | 220 |
+| Zoeel | Junior | 440 Mana | 35 | 60 | 145 | 120 | 140 | 245 |
+| Oleander | Junior | 440 Mana | 55 | 65 | 85 | 95 | 90 | 110 |
+| Angel | Junior | 440 Mana | 120 | 120 | 65 | 110 | 90 | 195 |
+| Sam | Junior | 440 Mana | 35 | 50 | 70 | 90 | 110 | 150 |
+| Quinn | Junior | 500 Mana | 70 | 60 | 40 | 65 | 100 | 200 |
+| Mala | Junior | 460 Mana | 35 | 65 | 80 | 215 | 130 | 225 |
+| Eugeo | Junior | 450 Mana | 55 | 70 | 60 | 110 | 85 | 115 |
+| Peter | Junior | 440 Mana | 50 | 70 | 60 | 95 | 135 | 245 |
+| Nicolay | Junior | 410 Charge | 75 | 60 | 70 | 95 | 150 | 205 |
+| Leon | Junior | 500 Mana | 60 | 60 | 110 | 115 | 95 | 265 |
+| Alexandru | Junior | 440 Mana | 60 | 70 | 60 | 165 | 115 | 145 |
+| Vloryn | Junior | 440 Mana | 55 | 75 | 110 | 75 | 75 | 195 |
+| Rey | Junior | 440 Mana | 45 | 90 | 105 | 50 | 145 | 120 |
+| Eric | Junior | 440 Mana | 140 | 50 | 95 | 110 | 110 | 185 |
+| Vincent | Junior | 460 Mana | 70 | 60 | 35 | 50 | 85 | 185 |
+| Shelly | Junior | 440 Mana | 40 | 70 | 110 | 130 | 85 | 195 |
+| Raser | Junior | 440 Mana | 50 | 75 | 125 | 130 | 55 | 135 |
+| Steven | Junior | 440 Mana | 35 | 70 | 130 | 35 | 155 | 145 |
+| Gloo | Junior | 440 Mana | 70 | 135 | 155 | 110 | 60 | 180 |
+| Lucario | Junior | 480 Mana | 55 | 60 | 75 | 130 | 100 | 135 |
+| Jeff | Junior | 440 Mana | 35 | 90 | 70 | 65 | 135 | 270 |
+| Ficarne | Senior | 528 Mana | 50 | 60 | 100 | 150 | 145 | 130 |
+| Garan | Senior | 576 Mana | 85 | 85 | 130 | 90 | 110 | 295 |
+| Vlad | Senior | 528 Mana | 60 | 80 | 80 | 130 | 185 | 225 |
+| Lylia | Senior | 528 Mana | 65 | 65 | 270 | 110 | 110 | 130 |
+| Clefa | Senior | 576 Mana | 50 | 55 | 90 | 270 | 80 | 145 |
+| Victor | Master | 987 Mana | 105 | 160 | 175 | 275 | 270 | 270 |
+| Kanae | Master | 268 Energy | 24 | 40 | 41 | 55 | 77 | 51 |
+| Clay | Master | 268 Energy | 21 | 33 | 47 | 37 | 43 | 75 |
+| Emmanuel | Master | 924 Mana | 70 | 85 | 230 | 215 | 350 | 430 |
+| Dinara | Master | 924 Mana | 80 | 95 | 165 | 160 | 370 | 580 |
+| Marcel | Master | 760 Charge | 120 | 130 | 140 | 160 | 250 | 380 |
+| Napoleon | Sovereign | 658 Mana | 100 | 180 | 135 | 80 | 155 | 240 |
+| Danzo | Aberation | 792 Energy | 65 | 85 | 70 | 125 | 145 | 350 |
+| Milhyea | Aberation | 450 Charge | 100 | 160 | 155 | 200 | 195 | 225 |
+| Mircea | Vanguard | 1144 Mana | 140 | 175 | 265 | 310 | 535 | 800 |
+| Zelonc | Vanguard | 332 Energy | 34 | 50 | 113 | 65 | 95 | 36 |
+| Simon Reinbert | Vanguard | 1144 Mana | 240 | 310 | 265 | 240 | 485 | 585 |
+| Ruben | Vanguard | 1248 Mana | 105 | 240 | 415 | 295 | 680 | 690 |
+| Annerose | Sentinel | 1363 Mana | 180 | 145 | 395 | 230 | 585 | 330 |
+| Loki Maurer | Sentinel | 1392 Mana | 405 | 645 | 245 | 495 | 405 | 975 |
+| Kaiser | Sentinel | 413 Energy | 51 | 78 | 141 | 248 | 165 | 205 |
+| Neobert | Devil | 1408 Energy | 90 | 150 | 245 | 230 | 315 | 845 |
+| ? | Devil | 408 Energy | 89 | 53 | 72 | 43 | 95 | 129 |
+| Loid | Pluto | 1440 Mana | 125 | 185 | 200 | 355 | 500 | 295 |
