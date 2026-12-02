@@ -1,5 +1,17 @@
 # Catatan Update Accurant Arena
 
+## v16 (2 Des 2026)
+
+| Bagian | Sekarang |
+|---|---|
+| Musik | Dicoba langsung diputar saat game dibuka. Kalau browser HP melarang suara sebelum layar disentuh, muncul layar pembuka **"Ketuk untuk masuk"** dan musik mulai tepat saat pemain masuk. |
+| Beranda | Latar baru: kota gotik dengan jembatan (`assets/bg/beranda.jpg`). Tombol **Beranda** di bawah dihapus. Foto profil baru: bingkai emas berputar, lencana level, gelar pemain menurut level akun (Pengembara, Kesatria Muda, Kesatria, Veteran, Komandan, Legenda; atur di `js/v16.js`). |
+| Masuk Arena | Latar tembok benteng (`assets/bg/arena-menu.jpg`), kartu arena tembus pandang. |
+| Museum | Gedung depan pakai gambar katedral baru. Data 10 artefak Cataclysm dicatat lengkap (harga, sasaran, efek) di `js/museum.js`. Tiap artefak tampil seperti **label koleksi museum** (No. Inv., nama, jenis, Sasaran/Daya/Efek/Nilai, keterangan). Catatan: "Kasta mu terlalu rendah, belum bisa membeli nya". |
+| Toko | Latar pasar katedral (`assets/bg/toko.jpg`). Menu awal: **Toko Ramuan** dan **Toko Artefak**. |
+| Toko Ramuan | Latar ruang alkemis (`assets/bg/alkemis.jpg`). Dua bar: **Ramuan Jadi** (kiri) dan **Racik Ramuan** (kanan). Di dalam keduanya latar yang sama dibuat buram. Ramuan Jadi memakai lambang alat seduh pixel art (`assets/bg/alat-seduh.svg`, gambar buatan sendiri). Racik Ramuan: fitur lama dengan bingkai kaca hijau baru. |
+| Teknis | Gaya baru di `css/v16.css`, tampilan baru di `js/v16.js`. Video beranda lama (`assets/lobby.mp4`) dihapus. Cache offline dinaikkan ke v6. |
+
 ## v15 (1 Des 2026)
 
 | Bagian | Sekarang |

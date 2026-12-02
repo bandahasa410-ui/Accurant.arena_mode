@@ -3,16 +3,17 @@
    Latar belakang & musik. File ini MANDIRI: tidak mengubah file lain,
    dia hanya MEMANTAU layar mana yang sedang tampil.
 
-   LATAR (body[data-scene], gayanya ada di style.css):
-   - home   : video assets/lobby.mp4 berputar terus (loop, tanpa suara)
-   - menu   : gambar diam yang diburamkan (hemat baterai, video berhenti)
+   LATAR (body[data-scene] + body[data-screen], gayanya di style.css & v16.css):
+   - home   : gambar assets/bg/beranda.jpg
+   - menu   : gambar diam yang diburamkan; Menu Arena & Toko punya gambar sendiri
    - battle : latar arena buatan CSS (bisa diganti file assets/arena-bg.jpg)
 
    MUSIK (assets/bgm.mp3):
    - Selalu mulai dari detik 0 setiap game dibuka / dimuat ulang,
      dan juga setiap selesai bertarung (setelah musik ditahan di arena).
-   - Browser HP memblokir suara otomatis, jadi musik mulai pada sentuhan
-     pertama di layar, lalu mengulang terus.
+   - v16: musik dicoba langsung diputar saat game dibuka. Browser HP sering
+     melarang suara sebelum pemain menyentuh layar; kalau dilarang, muncul
+     layar pembuka "Ketuk untuk masuk", dan musik mulai tepat saat pemain masuk.
    - Berhenti saat game ditinggal ke aplikasi lain, lanjut saat kembali.
    - Nyala/mati & volume: tombol 🔊 di beranda dan layar Pengaturan.
      Pilihan disimpan di HP (localStorage).
@@ -45,6 +46,8 @@
   function applyScene() {
     const scene = currentScene();
     if (document.body.dataset.scene !== scene) document.body.dataset.scene = scene;
+    const shownId = SCREEN_IDS.filter(isShown).pop() || ""; // layar paling depan (hasil > arena)
+    if (document.body.dataset.screen !== shownId) document.body.dataset.screen = shownId;
     syncVideo(scene);
   }
 
@@ -135,7 +138,45 @@
     const wasPaused = bgm.paused;
     if (wasPaused) fadeInVolume(900);
     const p = bgm.play();
-    if (p && p.catch) p.catch(function () { /* nanti dicoba lagi pada sentuhan berikutnya */ startedOnce = false; gestureDone = false; armGesture(); });
+    if (p && p.catch) p.catch(function () {
+      // Browser melarang suara sebelum disentuh: tampilkan layar pembuka "Ketuk untuk masuk".
+      startedOnce = false; gestureDone = false;
+      showStartSplash();
+    });
+  }
+
+  /* ---------- Layar pembuka (hanya muncul kalau browser melarang musik otomatis) ---------- */
+  let splash = null;
+  function showStartSplash() {
+    if (splash || !settings.on) return;
+    splash = document.createElement("div");
+    splash.className = "start-splash";
+    splash.innerHTML =
+      '<div class="ss-bg"></div>' +
+      '<div class="ss-center">' +
+        '<div class="ss-title">ACCURANT</div>' +
+        '<div class="ss-sub">Fantasy Turn-Based RPG</div>' +
+        '<button class="ss-enter" type="button">Ketuk untuk masuk</button>' +
+      '</div>';
+    document.body.appendChild(splash);
+    const enter = function (ev) {
+      if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+      gestureDone = true;
+      tryPlay();
+      if (splash) {
+        splash.classList.add("ss-out");
+        const s = splash; splash = null;
+        setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 600);
+      }
+    };
+    splash.addEventListener("click", enter);
+  }
+
+  // Coba putar langsung saat game dibuka (berhasil di browser yang mengizinkan / aplikasi terpasang).
+  function attemptAutoplay() {
+    if (!settings.on) return;
+    gestureDone = true;
+    tryPlay();
   }
 
   function onFirstGesture() {
@@ -146,7 +187,7 @@
   const GESTURE_EVENTS = ["pointerup", "touchend", "click", "keydown"];
   function armGesture() { GESTURE_EVENTS.forEach(function (ev) { document.addEventListener(ev, onFirstGesture, true); }); }
   function disarmGesture() { GESTURE_EVENTS.forEach(function (ev) { document.removeEventListener(ev, onFirstGesture, true); }); }
-  armGesture();
+  attemptAutoplay();
 
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) {

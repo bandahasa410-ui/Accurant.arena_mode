@@ -21,17 +21,19 @@
   <link rel="stylesheet" href="css/fighters.css">
   <link rel="stylesheet" href="css/shop-hub.css">
   <link rel="stylesheet" href="css/museum.css">
+  <link rel="stylesheet" href="css/v16.css">
 </head>
 <body>
 
-  <!-- ===== LATAR BELAKANG (diatur ambience.js lewat body[data-scene]) =====
-       home   : video loop (assets/lobby.mp4, gambar cadangan lobby-poster.jpg)
-       menu   : gambar diam yang diburamkan
-       battle : latar arena buatan CSS (bisa diganti file assets/arena-bg.jpg) -->
+  <!-- ===== LATAR BELAKANG (diatur ambience.js lewat body[data-scene] & body[data-screen]) =====
+       home   : gambar beranda (assets/bg/beranda.jpg)
+       menu   : gambar diam yang diburamkan; beberapa layar punya gambar sendiri (.bg-page, css/v16.css)
+       battle : latar arena buatan CSS -->
   <div class="app-bg" id="app-bg" aria-hidden="true">
-    <video class="bg-video" id="bg-video" src="assets/lobby.mp4" poster="assets/lobby-poster.jpg"
-           autoplay muted loop playsinline preload="auto" disablepictureinpicture></video>
+    <div class="bg-home"></div>
     <div class="bg-still"></div>
+    <div class="bg-page"></div>
+    <div class="bg-page-mark"></div>
     <div class="bg-arena"><div class="bg-arena-embers"></div></div>
     <div class="bg-shade"></div>
   </div>
@@ -66,10 +68,13 @@
     <div class="lobby-top">
       <div class="profile-left">
         <button class="avatar-btn" id="avatar-btn" aria-label="Ganti foto profil">
+          <span class="avatar-ring" aria-hidden="true"></span>
           <span class="avatar-img" id="avatar-img">👤</span>
+          <span class="avatar-cam" aria-hidden="true">📷</span>
           <span class="avatar-level" id="avatar-level">Lv. 1</span>
         </button>
         <div class="profile-info">
+          <span class="profile-title" id="profile-title">Pengembara</span>
           <input class="player-name-input" id="player-name-input" type="text" maxlength="16" placeholder="Nama pemain" autocomplete="off">
           <div class="exp-bar"><div class="exp-fill" id="exp-fill"></div></div>
           <span class="exp-text" id="exp-text">EXP 0/100</span>
@@ -92,7 +97,6 @@
 
     <!-- Bar menu bawah -->
     <nav class="lobby-nav">
-      <button class="nav-btn active" id="home-home-btn" aria-label="Beranda"><svg class="ic"><use href="#ic-home"/></svg><span class="nav-label">Beranda</span></button>
       <button class="nav-btn" id="home-daftar-btn" aria-label="Daftar"><svg class="ic"><use href="#ic-book"/></svg><span class="nav-label">Daftar</span></button>
       <button class="nav-btn" id="home-shop-btn" aria-label="Toko"><svg class="ic"><use href="#ic-shop"/></svg><span class="nav-label">Toko</span></button>
       <button class="nav-btn" id="home-museum-btn" aria-label="Museum"><svg class="ic"><use href="#ic-museum"/></svg><span class="nav-label">Museum</span></button>
@@ -346,6 +350,7 @@
   <script src="js/fighters.js"></script>
   <script src="js/arenaFx.js"></script>
   <script src="js/shopHub.js"></script>
+  <script src="js/v16.js"></script>
   <script>
     // Daftarkan service worker (hanya jalan di http/https, bukan file://)
     if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {

@@ -39,10 +39,18 @@ function buyCharacter(characterId) {
 
 
 /* ============================================
-   TOKO: MENU UTAMA (Racikan / Artefak / Karakter)
-   shopView: "hub" | "craft" | "artifact" | "character"
+   TOKO (v16)
+   shopView: "hub"      -> 2 menu: Toko Ramuan & Toko Artefak   (latar assets/bg/toko.jpg)
+             "potion"   -> Toko Ramuan: Ramuan Jadi | Racik Ramuan (latar assets/bg/alkemis.jpg)
+             "ready"    -> Ramuan Jadi (latar alkemis buram + lambang alat seduh)
+             "craft"    -> Racik Ramuan (latar alkemis buram)
+             "artifact" -> Toko Artefak
+   Gambar latar diatur css/v16.css lewat body[data-shopview].
    ============================================ */
 let shopView = "hub";
+
+const SHOP_PARENT = { potion: "hub", artifact: "hub", ready: "potion", craft: "potion" };
+const SHOP_BACK_LABEL = { hub: "← Beranda", potion: "← Toko", artifact: "← Toko", ready: "← Toko Ramuan", craft: "← Toko Ramuan" };
 
 function resetShopView() {
   shopView = "hub";
@@ -54,10 +62,10 @@ function openShopView(view) {
   window.scrollTo(0, 0);
 }
 
-/** Tombol kembali: dari sub-menu ke menu Toko, dari menu Toko ke Beranda. */
+/** Tombol kembali: naik satu tingkat; dari menu Toko ke Beranda. */
 function onShopBack() {
   if (shopView !== "hub") {
-    openShopView("hub");
+    openShopView(SHOP_PARENT[shopView] || "hub");
   } else {
     goToHomeScreen(); // main.js
   }
@@ -137,17 +145,20 @@ function renderArtifactShop(list) {
 function renderShopScreen() {
   const list = document.getElementById("shop-list");
   list.innerHTML = "";
+  document.body.dataset.shopview = shopView; // css/v16.css memilih gambar latar
 
   const backBtn = document.getElementById("shop-back-btn");
-  if (backBtn) backBtn.textContent = shopView === "hub" ? "← Beranda" : "← Toko";
+  if (backBtn) backBtn.textContent = SHOP_BACK_LABEL[shopView] || "← Toko";
 
   if (shopView === "craft") {
-    renderCraftView(list); // craft.js
+    renderCraftView(list); // shopHub.js
   } else if (shopView === "artifact") {
     renderArtifactShop(list);
-  } else if (shopView === "character") {
-    renderEliteCharacterShop(list);
+  } else if (shopView === "potion") {
+    renderPotionShopMenu(list); // v16.js
+  } else if (shopView === "ready") {
+    renderReadyPotionView(list); // v16.js
   } else {
-    renderShopHub(list);
+    renderShopHub(list); // v16.js menimpa
   }
 }

@@ -18,48 +18,122 @@ const ARTIFACT_TIERS = [
   { id: "extinction", name: "Extinction", theme: "Kepunahan total",           color: "#ff4d5e", open: false }
 ];
 
-// target: "all" = semua musuh, "one" = 1 musuh. img: false = belum ada gambar.
+// Data artefak (format sama dengan item game: id, name, tierGroup, category, price, target, effect, description).
+// Kasta Cataclysm dicatat persis dari pemilik game (1 Des 2026).
 const MUSEUM_ARTIFACTS = [
-  // ----- Cataclysm -----
-  { id: "art_mahkota",  tier: "cataclysm", name: "Mahkota Raja Terakhir",   price: 8000, target: "all", damage: "1.200",
-    effect: "Seluruh tim kebal total dari semua serangan selama 2 giliran." },
-  { id: "art_cermin",   tier: "cataclysm", name: "Cermin Distrik Bayangan", price: 7000, target: "one", damage: "2.500",
-    effect: "Menghancurkan Shield. Damage mutlak." },
-  { id: "art_kompas",   tier: "cataclysm", name: "Kompas Gravitasi Nol",    price: 6500, target: "all", damage: "75% Max HP",
-    effect: "Damage dihitung dari Max HP tiap musuh." },
-  { id: "art_sektor09", tier: "cataclysm", name: "Kapsul Sektor-09",        price: 5500, target: "all", damage: "1.000",
-    effect: "Menghancurkan semua Shield. Stun pasti 1 giliran." },
-  { id: "art_surya",    tier: "cataclysm", name: "Inti Surya Padam",        price: 5000, target: "all", damage: "950",
-    effect: "Menghapus semua Buff. Bakar 200 per giliran selama 3 giliran." },
-  { id: "art_paku",     tier: "cataclysm", name: "Paku Fondasi Bumi",       price: 4800, target: "all", damage: "800",
-    effect: "Eksekusi: musuh dengan HP di bawah 60% langsung tewas." },
-  { id: "art_babel",    tier: "cataclysm", name: "Baterai Menara Babel",    price: 4500, target: "all", damage: "900",
-    effect: "85% peluang Stun selama 2 giliran." },
-  { id: "art_pompeii",  tier: "cataclysm", name: "Jam Pasir Pompeii",       price: 4300, target: "all", damage: "700",
-    effect: "Racun 180 per giliran (3 giliran). DEF musuh -80% (3 giliran)." },
-  { id: "art_lonceng",  tier: "cataclysm", name: "Lonceng Katedral Abu",    price: 4200, target: "all", damage: "850",
-    effect: "Menguras seluruh Mana musuh menjadi 0." },
-  { id: "art_atlantis", tier: "cataclysm", name: "Botol Badai Atlantis",    price: 4000, target: "all", damage: "750",
-    effect: "Slow 200% (4 giliran). ATK musuh -70% (3 giliran)." },
-  // ----- Nightmare (terkunci) -----
-  { id: "nm_paku",       tier: "nightmare", name: "Paku Kebenaran Gila",   price: 16000, target: "one", damage: "3.500", img: false,
-    effect: "Menghancurkan Shield. Damage mutlak. Stun pasti 3 giliran." },
-  { id: "nm_topeng",     tier: "nightmare", name: "Topeng Raja Tanpa Wajah", price: 15000, target: "all", damage: "1.600", img: false,
-    effect: "Eksekusi: musuh dengan HP di bawah 75% langsung tewas." },
-  { id: "nm_jantung",    tier: "nightmare", name: "Jantung Parasit Abyss", price: 14000, target: "all", damage: "1.500", img: false,
-    effect: "Racun 350 per giliran (3 giliran). Memulihkan 100% HP tim." },
-  { id: "nm_kotakmusik", tier: "nightmare", name: "Kotak Musik Insomnia",  price: 12000, target: "all", damage: "1.200", img: false,
-    effect: "Menguras Mana jadi 0, menghapus Buff, ATK musuh -90% (4 giliran)." },
-  { id: "nm_lentera",    tier: "nightmare", name: "Lentera Kabut Phobia",  price: 10500, target: "all", damage: "1.400", img: false,
-    effect: "Menghancurkan semua Shield. Stun pasti 2 giliran. Slow 200% (4 giliran)." },
-  // ----- Extinction (terkunci) -----
-  { id: "ex_omega",    tier: "extinction", name: "Inti Singularitas Nol",     price: 50000, target: "all", damage: "99.999", img: false,
-    effect: "Menghancurkan Shield. Tim mendapat Shield Mutlak 5 giliran." },
-  { id: "ex_gulungan", tier: "extinction", name: "Gulungan Dekrit Akhir Zaman", price: 35000, target: "all", damage: "3.000", img: false,
-    effect: "Menghancurkan Shield. Membangkitkan semua teman yang gugur dengan HP & Mana 100%." },
-  { id: "ex_telur",    tier: "extinction", name: "Telur Bintang Kiamat",      price: 25000, target: "all", damage: "5.000", img: false,
-    effect: "Menghancurkan semua Shield." }
+  // ==========================================================
+  // 1. KASTA CATACLYSM (10 Artefak - Bencana Besar Skala Kota)
+  // ==========================================================
+  { id: "art_sektor09", name: "Kapsul Sektor-09", tierGroup: "cataclysm", category: "spell", price: 5500,
+    target: "all_enemies", effect: { type: "city_strike", damage: 1000, breakShield: true, stunChance: 1.0, stunTurns: 1 },
+    description: "[Cataclysm] Menjatuhkan kota utuh: Hancurkan semua jenis Shield, 1.000 damage ke semua musuh, dan pasti Stun (1t)." },
+
+  { id: "art_lonceng", name: "Lonceng Katedral Abu", tierGroup: "cataclysm", category: "spell", price: 4200,
+    target: "all_enemies", effect: { type: "city_strike", damage: 850, manaDrain: 9999 },
+    description: "[Cataclysm] Gelombang suara pemusnah: 850 damage ke semua musuh dan menguras HABIS seluruh Mana mereka menjadi 0." },
+
+  { id: "art_surya", name: "Inti Surya Padam", tierGroup: "cataclysm", category: "spell", price: 5000,
+    target: "all_enemies", effect: { type: "city_strike", damage: 950, stripBuff: true, dot: { stat: "burn", amount: 200, turns: 3 } },
+    description: "[Cataclysm] Ledakan matahari di tengah kota: 950 damage, hapus semua Buff, dan Bakar 200 damage/giliran (3t)." },
+
+  { id: "art_paku", name: "Paku Fondasi Bumi", tierGroup: "cataclysm", category: "spell", price: 4800,
+    target: "all_enemies", effect: { type: "execute_attack", damage: 800, thresholdPercent: 0.60 },
+    description: "[Cataclysm] Membelah kerak bumi: 800 damage ke semua musuh. Musuh dengan sisa HP di bawah 60% langsung tewas seketika." },
+
+  { id: "art_atlantis", name: "Botol Badai Atlantis", tierGroup: "cataclysm", category: "spell", price: 4000,
+    target: "all_enemies", effect: { type: "city_strike", damage: 750, slow: { percent: 2.0, turns: 4 }, debuff: { stat: "attack", percent: 0.7, turns: 3 } },
+    description: "[Cataclysm] Tsunami penenggelam kota: 750 damage, Slow 200% (kehilangan giliran terus-menerus, 4t), dan ATK -70%." },
+
+  { id: "art_kompas", name: "Kompas Gravitasi Nol", tierGroup: "cataclysm", category: "spell", price: 6500,
+    target: "all_enemies", effect: { type: "city_strike", maxHpPercent: 0.75 },
+    description: "[Cataclysm] Membalikkan gravitasi daratan: Langsung menghancurkan 75% dari Max HP masing-masing musuh." },
+
+  { id: "art_babel", name: "Baterai Menara Babel", tierGroup: "cataclysm", category: "spell", price: 4500,
+    target: "all_enemies", effect: { type: "city_strike", damage: 900, stunChance: 0.85, stunTurns: 2 },
+    description: "[Cataclysm] Badai petir pemusnah distrik: 900 damage ke seluruh musuh dan 85% peluang Stun selama 2 giliran." },
+
+  { id: "art_pompeii", name: "Jam Pasir Pompeii", tierGroup: "cataclysm", category: "spell", price: 4300,
+    target: "all_enemies", effect: { type: "city_strike", damage: 700, dot: { stat: "poison", amount: 180, turns: 3 }, debuff: { stat: "defense", percent: 0.8, turns: 3 } },
+    description: "[Cataclysm] Letusan abu vulkanik: 700 damage, Racun mematikan 180 dmg/giliran (3t), dan DEF musuh hancur -80%." },
+
+  { id: "art_cermin", name: "Cermin Distrik Bayangan", tierGroup: "cataclysm", category: "spell", price: 7000,
+    target: "single_enemy", effect: { type: "city_strike", damage: 2500, breakShield: true },
+    description: "[Cataclysm] Menjepit 1 target di antara tabrakan dua dimensi kota: Hancurkan Shield dan berikan 2.500 damage mutlak." },
+
+  { id: "art_mahkota", name: "Mahkota Raja Terakhir", tierGroup: "cataclysm", category: "spell", price: 8000,
+    target: "all_enemies", effect: { type: "city_strike", damage: 1200, absoluteTeamShield: 2 },
+    description: "[Cataclysm] Panggilan legiun abadi: 1.200 damage ke semua musuh + seluruh timmu KEBAL TOTAL dari semua serangan (2 giliran)." },
+
+  // ==========================================================
+  // 2. KASTA NIGHTMARE (terkunci, dari Katalog Artefak Spell)
+  // ==========================================================
+  { id: "nm_paku", name: "Paku Kebenaran Gila", tierGroup: "nightmare", category: "spell", price: 16000,
+    target: "single_enemy", effect: { type: "city_strike", damage: 3500, breakShield: true, stunChance: 1.0, stunTurns: 3 },
+    description: "[Nightmare] Hancurkan Shield, 3.500 damage mutlak, dan pasti Stun (3t)." },
+  { id: "nm_topeng", name: "Topeng Raja Tanpa Wajah", tierGroup: "nightmare", category: "spell", price: 15000,
+    target: "all_enemies", effect: { type: "execute_attack", damage: 1600, thresholdPercent: 0.75 },
+    description: "[Nightmare] 1.600 damage ke semua musuh. Musuh dengan sisa HP di bawah 75% langsung tewas." },
+  { id: "nm_jantung", name: "Jantung Parasit Abyss", tierGroup: "nightmare", category: "spell", price: 14000,
+    target: "all_enemies", effect: { type: "city_strike", damage: 1500, dot: { stat: "poison", amount: 350, turns: 3 }, healTeamPercent: 1.0 },
+    description: "[Nightmare] 1.500 damage, Racun 350/giliran (3t), dan pulihkan 100% HP tim." },
+  { id: "nm_kotakmusik", name: "Kotak Musik Insomnia", tierGroup: "nightmare", category: "spell", price: 12000,
+    target: "all_enemies", effect: { type: "city_strike", damage: 1200, manaDrain: 9999, stripBuff: true, debuff: { stat: "attack", percent: 0.9, turns: 4 } },
+    description: "[Nightmare] 1.200 damage, kuras Mana jadi 0, hapus Buff, dan ATK -90% (4t)." },
+  { id: "nm_lentera", name: "Lentera Kabut Phobia", tierGroup: "nightmare", category: "spell", price: 10500,
+    target: "all_enemies", effect: { type: "city_strike", damage: 1400, breakShield: true, stunChance: 1.0, stunTurns: 2, slow: { percent: 2.0, turns: 4 } },
+    description: "[Nightmare] 1.400 damage, hancurkan semua Shield, pasti Stun (2t), dan Slow 200% (4t)." },
+
+  // ==========================================================
+  // 3. KASTA EXTINCTION (terkunci, dari Katalog Artefak Spell)
+  // ==========================================================
+  { id: "ex_omega", name: "Inti Singularitas Nol", tierGroup: "extinction", category: "spell", price: 50000,
+    target: "all_enemies", effect: { type: "city_strike", damage: 99999, breakShield: true, absoluteTeamShield: 5 },
+    description: "[Extinction] 99.999 damage, hancurkan Shield, dan tim mendapat Shield Mutlak (5t)." },
+  { id: "ex_gulungan", name: "Gulungan Dekrit Akhir Zaman", tierGroup: "extinction", category: "spell", price: 35000,
+    target: "all_enemies", effect: { type: "city_strike", damage: 3000, breakShield: true, reviveAllTeam: true },
+    description: "[Extinction] 3.000 damage, hancurkan Shield, dan bangkitkan semua teman yang gugur dengan HP & Mana 100%." },
+  { id: "ex_telur", name: "Telur Bintang Kiamat", tierGroup: "extinction", category: "spell", price: 25000,
+    target: "all_enemies", effect: { type: "city_strike", damage: 5000, breakShield: true },
+    description: "[Extinction] 5.000 damage dan hancurkan semua Shield." }
 ];
+
+const MUSEUM_LOCK_NOTE = "Kasta mu terlalu rendah, belum bisa membeli nya";
+
+function muNum(n) { return Number(n).toLocaleString("id-ID"); }
+
+/** Baris "Daya" pada label: damage biasa atau persentase Max HP. */
+function muPowerText(a) {
+  const e = a.effect || {};
+  if (e.maxHpPercent) return Math.round(e.maxHpPercent * 100) + "% Max HP";
+  return e.damage ? muNum(e.damage) + " damage" : "-";
+}
+
+/** Daftar efek tambahan yang mudah dibaca, diambil dari data efek. */
+function muEffectList(a) {
+  const e = a.effect || {};
+  const out = [];
+  if (e.breakShield) out.push("Hancurkan Shield");
+  if (e.type === "execute_attack" && e.thresholdPercent) out.push("Eksekusi HP < " + Math.round(e.thresholdPercent * 100) + "%");
+  if (e.stunChance) out.push((e.stunChance >= 1 ? "Stun pasti" : Math.round(e.stunChance * 100) + "% Stun") + " (" + e.stunTurns + "g)");
+  if (e.manaDrain) out.push("Kuras Mana jadi 0");
+  if (e.stripBuff) out.push("Hapus semua Buff");
+  if (e.dot) out.push((e.dot.stat === "burn" ? "Bakar " : "Racun ") + e.dot.amount + "/giliran (" + e.dot.turns + "g)");
+  if (e.slow) out.push("Slow " + Math.round(e.slow.percent * 100) + "% (" + e.slow.turns + "g)");
+  if (e.debuff) out.push((e.debuff.stat === "attack" ? "ATK" : e.debuff.stat === "defense" ? "DEF" : e.debuff.stat) + " -" + Math.round(e.debuff.percent * 100) + "% (" + e.debuff.turns + "g)");
+  if (e.absoluteTeamShield) out.push("Tim kebal total (" + e.absoluteTeamShield + "g)");
+  if (e.healTeamPercent) out.push("Pulihkan " + Math.round(e.healTeamPercent * 100) + "% HP tim");
+  if (e.reviveAllTeam) out.push("Bangkitkan semua teman");
+  return out;
+}
+
+/** Deskripsi tanpa awalan "[Kasta]". */
+function muDescText(a) { return String(a.description || "").replace(/^\[[^\]]+\]\s*/, ""); }
+
+/** Nomor inventaris museum, mis. "CAT-04". */
+function muAccession(a, index) {
+  const code = { cataclysm: "CAT", nightmare: "NGT", extinction: "EXT" }[a.tierGroup] || "ART";
+  return code + "-" + String(index + 1).padStart(2, "0");
+}
 
 const museumState = { stage: "gate", tier: null, selected: null };
 
@@ -146,7 +220,7 @@ function renderMuseumHall(root) {
     const name = muEl("span", "mu-tier-name", t.name);
     b.appendChild(name);
     if (t.open) {
-      b.appendChild(muEl("span", "mu-tier-sub", t.theme + " · " + MUSEUM_ARTIFACTS.filter(function (a) { return a.tier === t.id; }).length + " artefak"));
+      b.appendChild(muEl("span", "mu-tier-sub", t.theme + " · " + MUSEUM_ARTIFACTS.filter(function (a) { return a.tierGroup === t.id; }).length + " artefak"));
       b.addEventListener("click", function () { museumGo("gallery", t.id); });
     } else {
       b.disabled = true;
@@ -162,7 +236,7 @@ function renderMuseumHall(root) {
 /* ---------- 3. GALERI ---------- */
 function renderMuseumGallery(root) {
   const tier = ARTIFACT_TIERS.find(function (t) { return t.id === museumState.tier; }) || ARTIFACT_TIERS[0];
-  const items = MUSEUM_ARTIFACTS.filter(function (a) { return a.tier === tier.id; });
+  const items = MUSEUM_ARTIFACTS.filter(function (a) { return a.tierGroup === tier.id; });
   let sel = items.find(function (a) { return a.id === museumState.selected; }) || items[0];
   museumState.selected = sel ? sel.id : null;
 
@@ -193,22 +267,27 @@ function renderMuseumGallery(root) {
     frame.appendChild(img);
     stage.appendChild(frame);
 
-    const info = muEl("div", "mu-show-info");
-    info.appendChild(muEl("div", "mu-show-name", sel.name));
-    const stats = muEl("div", "mu-show-stats");
+    // Label koleksi ala museum sungguhan
+    const idx = items.indexOf(sel);
+    const info = muEl("div", "mu-label");
+    info.appendChild(muEl("div", "mu-label-acc", "No. Inv. " + muAccession(sel, idx)));
+    info.appendChild(muEl("div", "mu-label-name", sel.name));
+    info.appendChild(muEl("div", "mu-label-meta", "Artefak " + (sel.category === "spell" ? "Mantra" : sel.category) + " · Kasta " + tier.name));
+    info.appendChild(muEl("div", "mu-label-rule"));
+    const dl = muEl("dl", "mu-label-facts");
     [
-      ["Damage", sel.damage],
-      ["Target", sel.target === "all" ? "Semua musuh" : "1 musuh"],
-      ["Nilai", muPrice(sel.price)]
-    ].forEach(function (s) {
-      const st = muEl("div", "mu-stat");
-      st.appendChild(muEl("span", "mu-stat-k", s[0]));
-      st.appendChild(muEl("span", "mu-stat-v", s[1]));
-      stats.appendChild(st);
+      ["Sasaran", sel.target === "single_enemy" ? "1 musuh" : "Semua musuh"],
+      ["Daya", muPowerText(sel)],
+      ["Efek", muEffectList(sel).join(" · ") || "-"],
+      ["Nilai", muNum(sel.price) + " koin"]
+    ].forEach(function (row) {
+      dl.appendChild(muEl("dt", null, row[0]));
+      dl.appendChild(muEl("dd", null, row[1]));
     });
-    info.appendChild(stats);
-    info.appendChild(muEl("div", "mu-show-eff", sel.effect));
-    info.appendChild(muEl("div", "mu-show-note", "Dipamerkan. Belum bisa dimiliki."));
+    info.appendChild(dl);
+    info.appendChild(muEl("div", "mu-label-rule"));
+    info.appendChild(muEl("p", "mu-label-desc", muDescText(sel)));
+    info.appendChild(muEl("div", "mu-label-lock", "🔒 " + MUSEUM_LOCK_NOTE));
     stage.appendChild(info);
   }
   body.appendChild(stage);
