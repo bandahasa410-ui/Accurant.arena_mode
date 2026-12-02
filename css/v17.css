@@ -117,35 +117,44 @@ body[data-screen="shop-screen"][data-shopview="artifact"] .bg-page {
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   animation: v16-rise 0.45s ease-out both; animation-delay: calc(0.08s + var(--i) * 0.07s);
 }
+/* Kotak gambar (atas) */
 .v17-acard-art {
-  position: relative; height: 66px; display: flex; align-items: center; justify-content: center;
+  position: relative; height: 82px; display: flex; align-items: center; justify-content: center;
   color: rgb(var(--ac));
-  background: radial-gradient(circle at 50% 55%, rgba(var(--ac), 0.32), rgba(var(--ac), 0) 62%);
+  background: radial-gradient(circle at 50% 50%, rgba(var(--ac), 0.32), rgba(var(--ac), 0) 62%);
   border-bottom: 1px solid rgba(var(--ac), 0.25);
 }
-.v17-acard-art svg { width: 40px; height: 40px; filter: drop-shadow(0 0 8px rgba(var(--ac), 0.8)); animation: v17-float 3.6s ease-in-out infinite; }
-.v17-acard-art.has-img { height: 86px; background: #07080c; }
-.v17-acard-art img { width: 100%; height: 100%; object-fit: cover; object-position: center 55%; }
+.v17-acard-art > .v17-glyph { width: 42px; height: 42px; filter: drop-shadow(0 0 8px rgba(var(--ac), 0.8)); animation: v17-float 3.6s ease-in-out infinite; }
+.v17-acard-art.has-img { height: 92px; background: #07080c; }
+.v17-acard-art > img { width: 100%; height: 100%; object-fit: cover; object-position: center 55%; }
 @keyframes v17-float { 0%, 100% { transform: translateY(1px); } 50% { transform: translateY(-3px); } }
-
-.v17-acard-body { flex: 1; display: flex; flex-direction: column; gap: 3px; padding: 7px 9px 4px; }
-.v17-acard-name { font-size: 0.82rem; letter-spacing: 0.5px; color: #fff3da; text-shadow: 0 0 8px rgba(var(--ac), 0.6), 0 1px 3px #000; }
-.v17-acard-tag {
-  align-self: flex-start; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 1px 6px; border-radius: 4px; font-size: 0.52rem; letter-spacing: 1px; text-transform: uppercase;
-  color: rgb(var(--ac)); background: rgba(var(--ac), 0.14); border: 1px solid rgba(var(--ac), 0.35);
+.v17-acard-owned {
+  position: absolute; left: 6px; top: 6px; padding: 1px 6px; border-radius: 6px;
+  font-size: 0.52rem; color: rgba(255, 255, 255, 0.78); white-space: nowrap; background: rgba(0, 0, 0, 0.5);
 }
-.v17-acard-desc {
-  font-size: 0.6rem; line-height: 1.35; color: rgba(255, 255, 255, 0.76);
-  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
-}
-.v17-acard-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 8px 8px; }
-.v17-acard-owned { font-size: 0.56rem; color: rgba(255, 255, 255, 0.55); white-space: nowrap; }
 .v17-acard-buy {
-  display: inline-flex; align-items: center; justify-content: center; padding: 4px 9px; border-radius: 8px;
-  font-family: inherit; font-size: 0.72rem; color: #fff1cf; cursor: pointer;
-  border: 1px solid rgba(232, 200, 116, 0.7); background: linear-gradient(180deg, rgba(128, 98, 44, 0.55), rgba(34, 26, 12, 0.8));
+  position: absolute; right: 6px; bottom: 6px;
+  display: inline-flex; align-items: center; justify-content: center; padding: 3px 8px; border-radius: 8px;
+  font-family: inherit; font-size: 0.7rem; color: #fff1cf; cursor: pointer;
+  border: 1px solid rgba(232, 200, 116, 0.75); background: linear-gradient(180deg, rgba(128, 98, 44, 0.8), rgba(34, 26, 12, 0.92));
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
 }
-.v17-acard-buy:disabled { opacity: 0.5; cursor: default; }
+.v17-acard-buy:disabled { opacity: 0.55; cursor: default; }
 .v17-acard-buy:not(:disabled):active { transform: scale(0.96); }
 
-@media (prefers-reduced-motion: reduce) { .v17-acard, .v17-acard-art svg { animation: none; } }
+/* Isi (bawah): nama, kotak tebal efek, keterangan, (sasaran) */
+.v17-acard-body { flex: 1; display: flex; flex-direction: column; gap: 5px; padding: 7px 9px 9px; }
+.v17-acard-name { font-size: 0.84rem; letter-spacing: 0.5px; color: #fff3da; text-shadow: 0 0 8px rgba(var(--ac), 0.6), 0 1px 3px #000; }
+.v17-acard-eff {
+  padding: 3px 6px; border-radius: 6px; text-align: center;
+  font-size: 0.66rem; font-weight: bold; letter-spacing: 0.5px; color: #fff;
+  border: 2px solid rgb(var(--ac)); background: rgba(var(--ac), 0.2);
+  box-shadow: 0 0 10px rgba(var(--ac), 0.35), inset 0 0 8px rgba(var(--ac), 0.2);
+}
+.v17-acard-desc {
+  font-size: 0.6rem; line-height: 1.35; color: rgba(255, 255, 255, 0.78);
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.v17-acard-target { margin-top: auto; padding-top: 2px; font-size: 0.6rem; font-style: italic; color: rgb(var(--ac)); }
+
+@media (prefers-reduced-motion: reduce) { .v17-acard, .v17-acard-art > .v17-glyph { animation: none; } }

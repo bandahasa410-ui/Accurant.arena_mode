@@ -15,15 +15,34 @@ const V17_ARTIFACT_ART = {
   spell_storm_stun: { rgb: "120, 200, 255", glyph: "frost",  img: null }
 };
 
+// Keterangan sasaran, tampil paling bawah dalam tanda kurung
 const V17_TARGET_LABEL = {
-  single_enemy: "Satu musuh",
+  single_enemy: "Single musuh",
   all_enemies: "Semua musuh",
   area_enemies: "Area musuh",
-  single_ally: "Satu teman",
+  single_ally: "Single teman",
   all_allies: "Semua teman",
   area_allies: "Area teman",
-  single_fallen_ally: "Teman tumbang"
+  single_fallen_ally: "Single teman tumbang"
 };
+
+// Kotak tebal: ringkasan efek tiap artefak
+const V17_EFFECT_LABEL = {
+  execute_attack: "Serangan Kuat",
+  shield: "Perisai Raksasa",
+  revive: "Bangkit Kembali",
+  stun: "Badai Beku"
+};
+
+/** Keterangan singkat dari angka efek (ikut berubah kalau angka di items.js diubah). */
+function v17ArtifactDesc(item) {
+  const e = item.effect || {};
+  if (e.type === "execute_attack") return e.damage + " damage. Musuh dengan HP di bawah " + Math.round(e.thresholdPercent * 100) + "% langsung tumbang.";
+  if (e.type === "shield") return "Memberi perisai " + e.amount + " ke satu karakter.";
+  if (e.type === "revive") return "Menghidupkan kembali karakter yang kalah dengan " + Math.round(e.percent * 100) + "% HP.";
+  if (e.type === "stun") return "Membekukan seluruh musuh, " + (e.turns > 1 ? e.turns + " giliran" : "giliran berikutnya") + " mereka terlewat.";
+  return item.description;
+}
 
 // Lambang bawaan (garis, viewBox 48x48)
 const V17_GLYPHS = {
@@ -52,7 +71,7 @@ function v17ArtifactVisual(item) {
     box.appendChild(img);
   } else {
     box.innerHTML =
-      '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<svg class="v17-glyph" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
       (V17_GLYPHS[art.glyph] || V17_GLYPHS.blade) + "</svg>";
   }
   return { box: box, rgb: art.rgb };
@@ -73,20 +92,22 @@ renderArtifactShop = function (list) { // shop.js memanggil ini untuk shopView "
     card.style.setProperty("--i", String(i));
     card.appendChild(vis.box);
 
-    const body = v16El("div", "v17-acard-body");
-    body.appendChild(v16El("div", "v17-acard-name", item.name.replace(/^Artefak\s+/, "")));
-    body.appendChild(v16El("div", "v17-acard-tag", V17_TARGET_LABEL[item.target] || ""));
-    body.appendChild(v16El("div", "v17-acard-desc", item.description));
-    card.appendChild(body);
-
-    const foot = v16El("div", "v17-acard-foot");
-    foot.appendChild(v16El("span", "v17-acard-owned", "Dimiliki " + getInventoryCount(item.id)));
+    // Di dalam kotak gambar: jumlah dimiliki (kiri atas) & harga/tombol beli (kanan bawah)
+    vis.box.appendChild(v16El("span", "v17-acard-owned", "Dimiliki " + getInventoryCount(item.id)));
     const buy = v16El("button", "v17-acard-buy");
     buy.appendChild(createCoinLabel(item.price)); // emblems.js
     buy.disabled = playerAccount.coins < item.price;
+    buy.setAttribute("aria-label", "Beli " + item.name);
     buy.addEventListener("click", function () { buyItem(item.id); }); // shop.js
-    foot.appendChild(buy);
-    card.appendChild(foot);
+    vis.box.appendChild(buy);
+
+    // Urutan sesuai sketsa: nama, kotak tebal efek, keterangan, (sasaran) paling bawah
+    const body = v16El("div", "v17-acard-body");
+    body.appendChild(v16El("div", "v17-acard-name", item.name.replace(/^Artefak\s+/, "")));
+    body.appendChild(v16El("div", "v17-acard-eff", V17_EFFECT_LABEL[(item.effect || {}).type] || "Artefak"));
+    body.appendChild(v16El("div", "v17-acard-desc", v17ArtifactDesc(item)));
+    body.appendChild(v16El("div", "v17-acard-target", "(" + (V17_TARGET_LABEL[item.target] || "") + ")"));
+    card.appendChild(body);
 
     grid.appendChild(card);
   });

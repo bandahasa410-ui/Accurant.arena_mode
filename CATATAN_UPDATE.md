@@ -9,7 +9,7 @@
 | Beranda | Kartu **Masuk Arena** lebih kecil supaya gambar kota terlihat. |
 | Toko & Toko Ramuan | Pintu menu lebih kecil dan berada di tengah layar. |
 | Ramuan Jadi, Racik Ramuan, Daftar | Panel dibuat tembus pandang dan kartu ramuan lebih ringkas (10 ramuan muat hampir satu layar). |
-| Toko Artefak | Latar baru: ruang artefak dengan etalase kaca (`assets/bg/toko-artefak.jpg`). Artefak tampil sebagai 4 kartu kecil berjajar: lambang, nama, sasaran, keterangan, harga. Gambar artefak bisa dipasang nanti di `assets/artifacts/` (atur di `js/v17.js`). |
+| Toko Artefak | Latar baru: ruang artefak dengan etalase kaca (`assets/bg/toko-artefak.jpg`). Artefak tampil sebagai 4 kartu kecil berjajar, urutan sesuai sketsa: kotak lambang (jumlah dimiliki & harga di dalamnya), nama, **kotak tebal efek** (Serangan Kuat, Perisai Raksasa, Bangkit Kembali, Badai Beku), keterangan, lalu sasaran dalam kurung paling bawah, misalnya "(Single musuh)". Artefak biasa tetap memakai lambang, bukan gambar. |
 | Teknis | Gaya baru di `css/v17.css`, Toko Artefak baru di `js/v17.js`. Cache offline dinaikkan ke v7. |
 
 ## v16 (2 Des 2026)
