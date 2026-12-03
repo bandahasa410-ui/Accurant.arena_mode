@@ -1,5 +1,13 @@
 # Catatan Update Accurant Arena
 
+## v18 (3 Des 2026)
+
+| Bagian | Sekarang |
+|---|---|
+| Menu Arena | Tombol **Baca** di kanan bawah, dengan ikon tumpukan kertas dan pensil. |
+| Layar Baca | Panduan semua konsep arena dalam 9 bagian: Dasar Karakter, Alur Giliran, Efek Status, Shield, Energi, Ramuan, Artefak, Mode & Hadiah, Mekanik Khusus. Angka hadiah, timer, ramuan, dan artefak dibaca langsung dari data game, jadi ikut berubah kalau angkanya diubah. Teks lain ada di `js/baca.js`, gaya di `css/baca.css`. |
+| Teknis | Cache offline dinaikkan ke v8. |
+
 ## v17 (2 Des 2026)
 
 | Bagian | Sekarang |

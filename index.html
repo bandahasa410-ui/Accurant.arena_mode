@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="css/museum.css">
   <link rel="stylesheet" href="css/v16.css">
   <link rel="stylesheet" href="css/v17.css">
+  <link rel="stylesheet" href="css/baca.css">
 </head>
 <body>
 
@@ -205,6 +206,21 @@
         </span>
       </button>
     </div>
+    <!-- Tombol panduan konsep (kanan bawah) -->
+    <button class="baca-btn" id="arena-baca-btn" aria-label="Baca panduan arena">
+      <span class="baca-ic"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#0b1120" stroke="#e6cf9a" stroke-width="2"/><rect x="15" y="15" width="22" height="29" rx="2.5" fill="#bfae84" transform="rotate(-9 26 30)"/><path d="M21 17h19a2 2 0 0 1 2 2v19l-7 7H21a2 2 0 0 1-2-2V19a2 2 0 0 1 2-2z" fill="#fff6e0"/><path d="M42 38h-5a2 2 0 0 0-2 2v5z" fill="#bfae84"/><path d="M24 24h13M24 29h13M24 34h8" stroke="#0b1120" stroke-width="2.2" stroke-linecap="round"/><g transform="rotate(32 47 38)"><rect x="44.5" y="21" width="5" height="21" rx="1" fill="#e6cf9a"/><rect x="44.5" y="19" width="5" height="3" rx="1" fill="#d65a5a"/><path d="M44.5 42l2.5 5.5 2.5-5.5z" fill="#fff6e0"/><path d="M46.3 46l.7 1.5.7-1.5z" fill="#0b1120"/></g></svg></span>
+      <span class="baca-label">Baca</span>
+    </button>
+  </main>
+
+  <!-- ===== LAYAR BACA (panduan semua konsep arena, js/baca.js) ===== -->
+  <main class="baca-screen hidden" id="baca-screen">
+    <div class="baca-top">
+      <button class="back-btn" id="baca-back-btn">← Pilih Arena</button>
+      <h2 class="baca-title"><span class="baca-ic"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#0b1120" stroke="#e6cf9a" stroke-width="2"/><rect x="15" y="15" width="22" height="29" rx="2.5" fill="#bfae84" transform="rotate(-9 26 30)"/><path d="M21 17h19a2 2 0 0 1 2 2v19l-7 7H21a2 2 0 0 1-2-2V19a2 2 0 0 1 2-2z" fill="#fff6e0"/><path d="M42 38h-5a2 2 0 0 0-2 2v5z" fill="#bfae84"/><path d="M24 24h13M24 29h13M24 34h8" stroke="#0b1120" stroke-width="2.2" stroke-linecap="round"/><g transform="rotate(32 47 38)"><rect x="44.5" y="21" width="5" height="21" rx="1" fill="#e6cf9a"/><rect x="44.5" y="19" width="5" height="3" rx="1" fill="#d65a5a"/><path d="M44.5 42l2.5 5.5 2.5-5.5z" fill="#fff6e0"/><path d="M46.3 46l.7 1.5.7-1.5z" fill="#0b1120"/></g></svg></span>Baca</h2>
+      <span></span>
+    </div>
+    <div class="baca-root" id="baca-root"></div>
   </main>
 
 
@@ -353,6 +369,7 @@
   <script src="js/shopHub.js"></script>
   <script src="js/v16.js"></script>
   <script src="js/v17.js"></script>
+  <script src="js/baca.js"></script>
   <script>
     // Daftarkan service worker (hanya jalan di http/https, bukan file://)
     if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {

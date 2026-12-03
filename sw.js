@@ -5,7 +5,7 @@
    - Strategi: ambil dari internet dulu (update langsung terlihat), kalau gagal
      pakai salinan di cache.
    - NAIKKAN CACHE_VERSION setiap rilis supaya cache lama dibersihkan. */
-const CACHE_VERSION = "v7";
+const CACHE_VERSION = "v8";
 const CACHE_NAME = "accurant-arena-" + CACHE_VERSION;
 
 const CORE_FILES = [
@@ -22,6 +22,7 @@ const CORE_FILES = [
   "assets/bg/alkemis.jpg",
   "assets/bg/alat-seduh.svg",
   "css/arena-loading.css",
+  "css/baca.css",
   "css/arena-menu.css",
   "css/arena-polish.css",
   "css/arena-ui.css",
@@ -39,6 +40,7 @@ const CORE_FILES = [
   "js/arenaFx.js",
   "js/arenaIntro.js",
   "js/bag.js",
+  "js/baca.js",
   "js/banner.js",
   "js/battle.js",
   "js/battleMenu.js",

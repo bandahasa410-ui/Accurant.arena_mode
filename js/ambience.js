@@ -25,7 +25,7 @@
 
   const SCREEN_IDS = [
     "home-screen", "arena-menu-screen", "shop-screen", "daftar-screen", "museum-screen",
-    "data-screen", "settings-screen", "selection-screen", "battle-screen", "result-screen"
+    "data-screen", "settings-screen", "baca-screen", "selection-screen", "battle-screen", "result-screen"
   ];
 
   const video = document.getElementById("bg-video");
