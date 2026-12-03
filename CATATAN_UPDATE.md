@@ -1,5 +1,12 @@
 # Catatan Update Accurant Arena
 
+## v19 (3 Des 2026)
+
+| Bagian | Sekarang |
+|---|---|
+| Beranda | Kotak profil (foto, nama, EXP) dibuat lebih kecil, sekitar 25% lebih ringkas, supaya latar lebih terlihat. Nanti foto profil akan membuka halaman profil sendiri. Gaya di `css/v19.css`. |
+| Teknis | Cache offline dinaikkan ke v9. |
+
 ## v18 (3 Des 2026)
 
 | Bagian | Sekarang |
