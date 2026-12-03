@@ -25,6 +25,7 @@
   <link rel="stylesheet" href="css/v17.css">
   <link rel="stylesheet" href="css/baca.css">
   <link rel="stylesheet" href="css/v19.css">
+  <link rel="stylesheet" href="css/v20.css">
 </head>
 <body>
 
@@ -54,6 +55,10 @@
       <symbol id="ic-swords" viewBox="0 0 24 24"><path d="M4.5 4.5 15 15M19.5 4.5 9 15M13 17l4 4M11 17l-4 4M15.5 13.5l2.5 2.5M8.5 13.5 6 16"/></symbol>
       <symbol id="ic-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="8.6" cy="8.6" r=".9"/><circle cx="15.4" cy="8.6" r=".9"/><circle cx="12" cy="12" r=".9"/><circle cx="8.6" cy="15.4" r=".9"/><circle cx="15.4" cy="15.4" r=".9"/></symbol>
       <symbol id="ic-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4ZM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+      <symbol id="ic-bed" viewBox="0 0 24 24"><path d="M3 18.5V6M3 14h18v4.5M21 14v-2.5a3 3 0 0 0-3-3h-6.5V14M6.8 11.2a1.8 1.8 0 1 0 0-.1"/></symbol>
+      <symbol id="ic-go" viewBox="0 0 24 24"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.4"/></symbol>
+      <symbol id="ic-letter" viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="1.5"/><path d="M3.8 6.6 12 13l8.2-6.4"/></symbol>
+      <symbol id="ic-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
       <symbol id="ic-mute" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4ZM16 9.5l5 5M21 9.5l-5 5"/></symbol>
     </defs>
   </svg>
@@ -64,9 +69,9 @@
   </header>
 
   <!-- ===== BERANDA (LOBI) ===== -->
-  <!-- Gaya referensi: video latar penuh, banner profil menggantung di kiri (foto persegi berbingkai),
-       koin di kanan atas, kartu mode permainan di kanan, hero di tengah, bar menu di bawah.
-       Semua id tombol sengaja sama seperti sebelumnya supaya main.js tidak berubah. -->
+  <!-- v20 (sesuai sketsa): profil kiri atas, koin & musik kanan atas, Toko/Museum/Kamar di kolom kiri,
+       kartu Pergi di kanan, Data/Setelan/Keluar ikon kecil di pojok kanan bawah. Bar menu bawah dihapus.
+       Foto profil diketuk = masuk Kamar. Daftar Karakter sekarang ada di Kamar (buku di meja). -->
   <main class="home-screen" id="home-screen">
     <div class="lobby-top">
       <div class="profile-left">
@@ -93,20 +98,28 @@
 
     <p class="home-note hidden" id="home-note"></p>
 
-    <!-- Kartu mode permainan (kanan) -->
-    <div class="lobby-play">
-      <button class="home-menu-btn home-menu-btn-primary lobby-play-main" id="home-arena-btn"><svg class="ic ic-lg"><use href="#ic-swords"/></svg><span>Masuk Arena</span></button>
+    <!-- v20: kolom kiri (Toko, Museum, Kamar), kartu Pergi di kanan, ikon kecil di pojok kanan bawah.
+         Id tombol lama dipertahankan supaya main.js tetap jalan. -->
+    <div class="lobby-left">
+      <button class="lobby-tab" id="home-shop-btn" aria-label="Toko"><span class="lt-art lt-art-shop"></span><svg class="ic"><use href="#ic-shop"/></svg><span class="lt-label">Toko</span></button>
+      <button class="lobby-tab" id="home-museum-btn" aria-label="Museum"><span class="lt-art lt-art-museum"></span><svg class="ic"><use href="#ic-museum"/></svg><span class="lt-label">Museum</span></button>
+      <button class="lobby-kamar" id="home-kamar-btn" aria-label="Kamar"><span class="lk-art"></span><span class="lk-body"><svg class="ic"><use href="#ic-bed"/></svg><span class="lk-label">Kamar</span><span class="lk-sub">Profil &amp; surat izin</span></span></button>
     </div>
 
-    <!-- Bar menu bawah -->
-    <nav class="lobby-nav">
-      <button class="nav-btn" id="home-daftar-btn" aria-label="Daftar"><svg class="ic"><use href="#ic-book"/></svg><span class="nav-label">Daftar</span></button>
-      <button class="nav-btn" id="home-shop-btn" aria-label="Toko"><svg class="ic"><use href="#ic-shop"/></svg><span class="nav-label">Toko</span></button>
-      <button class="nav-btn" id="home-museum-btn" aria-label="Museum"><svg class="ic"><use href="#ic-museum"/></svg><span class="nav-label">Museum</span></button>
-      <button class="nav-btn" id="home-data-btn" aria-label="Data"><svg class="ic"><use href="#ic-data"/></svg><span class="nav-label">Data</span></button>
-      <button class="nav-btn" id="home-settings-btn" aria-label="Pengaturan"><svg class="ic"><use href="#ic-gear"/></svg><span class="nav-label">Setelan</span></button>
-      <button class="nav-btn" id="home-exit-btn" aria-label="Keluar"><svg class="ic"><use href="#ic-exit"/></svg><span class="nav-label">Keluar</span></button>
-    </nav>
+    <div class="lobby-play">
+      <button class="lobby-pergi" id="home-pergi-btn" aria-label="Pergi">
+        <span class="lp-art"></span>
+        <span class="lp-body"><svg class="ic ic-lg"><use href="#ic-go"/></svg><span class="lp-label">Pergi</span><span class="lp-sub">Petualangan · Akademi · Arena</span></span>
+      </button>
+      <!-- tombol lama (disembunyikan): masih dipakai arena.js & uiPatches.js -->
+      <button class="hidden" id="home-arena-btn" tabindex="-1" aria-hidden="true">Masuk Arena</button>
+    </div>
+
+    <div class="lobby-corner">
+      <button class="corner-btn" id="home-data-btn" aria-label="Data" title="Data"><svg class="ic"><use href="#ic-data"/></svg></button>
+      <button class="corner-btn" id="home-settings-btn" aria-label="Pengaturan" title="Setelan"><svg class="ic"><use href="#ic-gear"/></svg></button>
+      <button class="corner-btn" id="home-exit-btn" aria-label="Keluar" title="Keluar"><svg class="ic"><use href="#ic-exit"/></svg></button>
+    </div>
   </main>
 
   <!-- ===== LAYAR PENGATURAN ===== -->
@@ -141,7 +154,7 @@
        Isinya digambar shopRegions.js lewat renderDaftarScreen(). -->
   <main class="shop-screen daftar-screen hidden" id="daftar-screen">
     <div class="shop-top-row">
-      <button class="back-btn" id="daftar-back-btn">← Beranda</button>
+      <button class="back-btn" id="daftar-back-btn">← Kamar</button>
       <span class="daftar-title">Daftar Karakter</span>
     </div>
     <div class="shop-list" id="daftar-list"></div>
@@ -170,7 +183,7 @@
        Gambar arena: taruh file assets/arena-roulette.jpg dan assets/arena-roster.jpg -->
   <main class="arena-menu-screen hidden" id="arena-menu-screen">
     <div class="arena-menu-top">
-      <button class="back-btn" id="arena-menu-back-btn">← Beranda</button>
+      <button class="back-btn" id="arena-menu-back-btn">← Pergi</button>
       <h2 class="arena-menu-title">Pilih Arena</h2>
       <div class="coin-display" id="arena-coin-display"></div>
     </div>
@@ -224,6 +237,24 @@
     <div class="baca-root" id="baca-root"></div>
   </main>
 
+
+  <!-- ===== v20: LAYAR-LAYAR BARU (isinya digambar js/v20.js, gayanya css/v20.css) =====
+       Kamar -> Surat Izin. Pergi -> Berpetualang / Akademi Sihir / Bertempur (Menu Arena).
+       Akademi: Gerbang -> Halaman Akademi -> Ruang Belajar / Ruang Pelatihan (-> Peralatan, Berlatih, Tutorial). -->
+  <main class="v20-screen kamar-screen hidden" id="kamar-screen">
+    <!-- Tombol Daftar Karakter (buku di sebelah kiri meja). Ditaruh di sini supaya main.js bisa memasang klik;
+         v20.js memindahkannya ke atas gambar kamar. -->
+    <button class="v20-hot hot-daftar" id="home-daftar-btn" aria-label="Daftar Karakter"><svg class="ic"><use href="#ic-book"/></svg><span class="hot-label">Daftar</span></button>
+  </main>
+  <main class="v20-screen surat-screen hidden" id="surat-screen"></main>
+  <main class="v20-screen pergi-screen hidden" id="pergi-screen"></main>
+  <main class="v20-screen petualang-screen hidden" id="petualang-screen"></main>
+  <main class="v20-screen gerbang-screen hidden" id="gerbang-screen"></main>
+  <main class="v20-screen akademi-screen hidden" id="akademi-screen"></main>
+  <main class="v20-screen belajar-screen hidden" id="belajar-screen"></main>
+  <main class="v20-screen pelatihan-screen hidden" id="pelatihan-screen"></main>
+  <main class="v20-screen peralatan-screen hidden" id="peralatan-screen"></main>
+  <main class="v20-screen berlatih-screen hidden" id="berlatih-screen"></main>
 
   <!-- ===== LAYAR PEMILIHAN KARAKTER ===== -->
   <!-- Dipakai Roulette dan Roster: kesulitan -> tim (1-4) -> [Roster: lawan 1-4]. -->
@@ -371,6 +402,8 @@
   <script src="js/v16.js"></script>
   <script src="js/v17.js"></script>
   <script src="js/baca.js"></script>
+  <script src="js/v20.js"></script>
+  <script src="js/tutorial.js"></script>
   <script>
     // Daftarkan service worker (hanya jalan di http/https, bukan file://)
     if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {

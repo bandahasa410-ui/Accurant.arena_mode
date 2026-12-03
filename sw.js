@@ -5,7 +5,7 @@
    - Strategi: ambil dari internet dulu (update langsung terlihat), kalau gagal
      pakai salinan di cache.
    - NAIKKAN CACHE_VERSION setiap rilis supaya cache lama dibersihkan. */
-const CACHE_VERSION = "v9";
+const CACHE_VERSION = "v10";
 const CACHE_NAME = "accurant-arena-" + CACHE_VERSION;
 
 const CORE_FILES = [
@@ -24,6 +24,21 @@ const CORE_FILES = [
   "css/arena-loading.css",
   "css/baca.css",
   "css/v19.css",
+  "css/v20.css",
+  "assets/museum/museum-gedung.jpg",
+  "assets/v20/kamar.jpg",
+  "assets/v20/kastil.jpg",
+  "assets/v20/akademi.jpg",
+  "assets/v20/kelas.jpg",
+  "assets/v20/pelatihan.jpg",
+  "assets/v20/peralatan.jpg",
+  "assets/v20/pena.png",
+  "assets/v20/tongkat-1.jpg",
+  "assets/v20/tongkat-2.jpg",
+  "assets/v20/tongkat-3.jpg",
+  "assets/v20/tongkat-4.jpg",
+  "assets/v20/tongkat-5.jpg",
+  "assets/v20/tongkat-6.jpg",
   "css/arena-menu.css",
   "css/arena-polish.css",
   "css/arena-ui.css",
@@ -74,6 +89,8 @@ const CORE_FILES = [
   "js/unlocks.js",
   "js/v16.js",
   "js/v17.js",
+  "js/v20.js",
+  "js/tutorial.js",
 ];
 
 self.addEventListener("install", function (event) {

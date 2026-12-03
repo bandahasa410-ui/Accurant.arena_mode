@@ -1,5 +1,23 @@
 # Catatan Update Accurant Arena
 
+## v20 (3 Des 2026)
+
+| Bagian | Sekarang |
+|---|---|
+| Beranda | Sesuai sketsa: profil kiri atas, koin & musik kanan atas. Kolom kiri: **Toko**, **Museum**, lalu **Kamar** (kotak lebih besar). Kartu besar **Pergi** di kanan menggantikan Masuk Arena. **Data, Setelan, Keluar** jadi ikon kecil di pojok kanan bawah. Bar menu bawah dihapus. Foto profil diketuk = masuk Kamar. Tulisan kecil di atas nama sekarang **pangkat**. |
+| Kamar | Latar kamar (`assets/v20/kamar.jpg`). Bar profil kiri: foto, nama, pangkat, level & EXP, motto, catatan menang/kalah, jumlah karakter & surat. **Edit Profil**: ganti foto, pangkas (geser, cubit/zoom, putar), hapus foto, nama, motto, 5 warna bingkai foto. Buku di kiri meja = **Daftar Karakter** (dipindah dari beranda). Pena di tengah meja = **Surat Izin**. |
+| Surat Izin | Secarik kertas: "Ingin pergi ke mana?" dengan 3 pilihan (berpetualang, akademi sihir, bertempur). Surat ditulis, dicap, lalu masuk tas. Paling banyak 5 surat per tujuan. Gratis. |
+| Pergi | 5 tombol: Berpetualang, Akademi Sihir, Bertempur (= Menu Arena), 2 terkunci. Setiap kepergian ditagih **"Sudah punya surat izin?"** dan pemain menyerahkan surat yang cocok dari tasnya (surat terpakai). Kalau belum punya, ada tombol ke meja Kamar. |
+| Berpetualang | Latar kastil (`assets/v20/kastil.jpg`): "Sabar, guild-mu belum ada". Surat dikembalikan ke tas. |
+| Akademi Sihir | Gerbang (gambar kastil + tombol **Masuk**), lalu halaman akademi (`assets/v20/akademi.jpg`) dengan 3 tombol sama besar: **Ruang Belajar** (di pintu), **Ruang Pelatihan** (di atas tangga, panah kiri bawah), **Ambil Misi** (kiri bawah, panah kiri, segera hadir). |
+| Ruang Belajar | Latar kelas (`assets/v20/kelas.jpg`). Bar kecil **Pelajari** di kanan, diketuk = melebar ke kiri, isinya panduan Baca (tombol Baca di Menu Arena dihapus). Panel tembus pandang. |
+| Ruang Pelatihan | Latar aula latihan (`assets/v20/pelatihan.jpg`), kamera menoleh pelan ke kanan lalu ke kiri. Tombol **Berlatih** dan **Tutorial** (lebih kecil) di tengah. **Lihat Peralatan** di ujung kiri gambar (hilang saat kamera ke kanan). |
+| Peralatan | Latar rak senjata (`assets/v20/peralatan.jpg`). 6 tongkat dengan keterangan keunggulan, semua "Tidak dijual" ("Kamu ga tau harganya, jangan dibeli dulu"). |
+| Berlatih | "Siapa lawanmu?" Junior atau Senior, pilih 1-2 karakter, pilih Easy/Normal/Hard, lalu bertarung seperti biasa (jumlah lawan = jumlah timmu, hadiah seperti Roster). Hasil: tombol kembali ke Ruang Pelatihan. Latar arena sementara pakai gambar Ruang Pelatihan, menunggu gambar 16. |
+| Tutorial | 4 tahap tanpa hadiah: 3 boneka (dasar menyerang), 5 boneka (skill area), 1 lawan yang membalas + semua ramuan gratis dengan penjelasan, lalu 2 lawan 2. Tim pinjaman Steven + Rey. Tas asli tidak tersentuh. Latar sementara pakai gambar Ruang Pelatihan, menunggu gambar 17 dan 18. |
+| Pangkat | Sementara mengikuti level akun, 3 level per pangkat: Hukum Bumi (Seed, Sprout, Grove, Forest, Ridge, Summit), Hukum Langit (Gale, Thunder, Tempest, Aurora, Zenith), Hukum Bintang (Crescent, Equinox, Eclipse, Nova), Hukum Semesta (Nebula, Galaxy, Cosmos). Atur di `V20_RANKS` (`js/v20.js`). |
+| Teknis | Kode baru di `js/v20.js` dan `js/tutorial.js`, gaya di `css/v20.css`. Surat, motto, bingkai, dan catatan menang/kalah ikut tersimpan (bagian `v20` di data simpanan). Cache offline dinaikkan ke v10. |
+
 ## v19 (3 Des 2026)
 
 | Bagian | Sekarang |
