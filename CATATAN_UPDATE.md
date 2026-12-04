@@ -1,5 +1,13 @@
 # Catatan Update Accurant Arena
 
+## v20.1 (4 Des 2026)
+
+| Bagian | Sekarang |
+|---|---|
+| Gambar rabun | Gambar kamar, ruang belajar, ruang pelatihan, peralatan, dan tongkat 3-6 aslinya hanya 512 piksel. Sekarang dipertajam 4x dengan AI upscaler (Real-ESRGAN) jadi 2048 piksel (tongkat 1024 piksel). Tongkat 1-2 diambil ulang dari file aslinya. |
+| Foto profil | Disimpan 512 piksel (dulu 160 piksel), jadi tajam di layar HP. Foto asli (maks 1280 piksel) disimpan terpisah, jadi pangkas/zoom ulang tetap tajam. Foto lama yang sudah terlanjur kecil perlu diunggah ulang sekali. |
+| Surat Izin | Tulisan di kertas sekarang tajam (efek miring 3D yang membuat tulisan buram dihapus). |
+
 ## v20 (3 Des 2026)
 
 | Bagian | Sekarang |

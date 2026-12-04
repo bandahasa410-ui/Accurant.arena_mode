@@ -79,7 +79,7 @@ function applySaveData(data) {
   playerAccount.coins = hasCoins ? toSafeInt(acc.coins, 0, 1000000000, STARTING_COINS) : STARTING_COINS;
   if (typeof acc.name === "string") playerAccount.name = cleanPlayerName(acc.name); // account.js
   if (typeof acc.avatar === "string") {
-    const okAvatar = acc.avatar.indexOf("data:image/") === 0 && acc.avatar.length <= 100000;
+    const okAvatar = acc.avatar.indexOf("data:image/") === 0 && acc.avatar.length <= 400000; // v20: foto 512 px
     playerAccount.avatar = okAvatar ? acc.avatar : "";
   }
 

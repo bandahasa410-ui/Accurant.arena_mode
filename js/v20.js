@@ -184,6 +184,7 @@ resetAllData = (function (orig) { // storage.js
   return function () {
     v20State = v20DefaultState();
     v20ApplyFrame();
+    try { localStorage.removeItem(SAVE_KEY + "_foto_asli"); } catch (e) { /* abaikan */ }
     return orig.apply(this, arguments);
   };
 })(resetAllData);
@@ -400,7 +401,27 @@ function renderKamar(screen) {
 
 
 /* ---------- 4b. Edit Profil (pangkas foto) ---------- */
-const V20_CROP_OUT = 160; // ukuran foto profil yang disimpan (px)
+const V20_CROP_OUT = 512;        // ukuran foto profil yang disimpan (px), tajam di layar HP
+const V20_AVATAR_MAX = 350000;   // batas panjang data foto (karakter); storage.js menerima s.d. 400000
+const V20_SRC_MAX_SIDE = 1280;   // foto asli disimpan terpisah (maks 1280 px) supaya bisa dipangkas ulang tanpa rabun
+const V20_AVATAR_SRC_KEY = SAVE_KEY + "_foto_asli"; // storage.js
+
+function v20AvatarSig(url) { return url ? url.length + ":" + url.slice(-24) : ""; }
+function v20LoadAvatarSrc() {
+  try {
+    const o = JSON.parse(localStorage.getItem(V20_AVATAR_SRC_KEY) || "null");
+    if (o && typeof o.src === "string" && o.src.indexOf("data:image/") === 0 && o.sig === v20AvatarSig(playerAccount.avatar)) return o;
+  } catch (e) { /* abaikan */ }
+  return null;
+}
+function v20SaveAvatarSrc(o) {
+  try {
+    if (o) localStorage.setItem(V20_AVATAR_SRC_KEY, JSON.stringify(o));
+    else localStorage.removeItem(V20_AVATAR_SRC_KEY);
+  } catch (e) {
+    try { localStorage.removeItem(V20_AVATAR_SRC_KEY); } catch (e2) { /* abaikan */ }
+  }
+}
 
 function openProfileEditor() {
   v20CloseOverlays();
@@ -503,7 +524,7 @@ function openProfileEditor() {
   view.style.setProperty("--crop-frame", "conic-gradient(from 0deg, " + V20_FRAMES[frame].c + ")");
 
   /* --- logika pangkas --- */
-  const st = { img: null, zoom: 1, ox: 0, oy: 0, rot: 0, dirty: false, removed: false };
+  const st = { img: null, srcUrl: "", zoom: 1, ox: 0, oy: 0, rot: 0, dirty: false, removed: false };
   const ctx = canvas.getContext("2d");
 
   function viewSize() { return view.clientWidth || 150; }
@@ -524,6 +545,8 @@ function openProfileEditor() {
     c2.save();
     c2.fillStyle = "#0c1222";
     c2.fillRect(0, 0, size, size);
+    c2.imageSmoothingEnabled = true;
+    c2.imageSmoothingQuality = "high";
     if (st.img) {
       const w = st.img.naturalWidth || st.img.width, h = st.img.naturalHeight || st.img.height;
       c2.translate(size / 2 + st.ox * k, size / 2 + st.oy * k);
@@ -535,7 +558,7 @@ function openProfileEditor() {
     c2.restore();
   }
   function draw() {
-    const V = viewSize(), dpr = Math.min(2, window.devicePixelRatio || 1);
+    const V = viewSize(), dpr = Math.min(3, window.devicePixelRatio || 1);
     canvas.width = Math.round(V * dpr); canvas.height = Math.round(V * dpr);
     drawTo(ctx, canvas.width);
     empty.style.display = st.img ? "none" : "flex";
@@ -544,10 +567,25 @@ function openProfileEditor() {
   function setImage(img, fresh) {
     st.img = img; st.zoom = 1; st.ox = 0; st.oy = 0; st.rot = 0;
     zoom.value = "1";
-    if (fresh) { st.dirty = true; st.removed = false; }
+    if (fresh) { st.dirty = true; st.removed = false; st.srcUrl = ""; }
     draw();
   }
-  if (playerAccount.avatar) {
+  const savedSrc = playerAccount.avatar ? v20LoadAvatarSrc() : null;
+  if (savedSrc) {
+    // Pakai foto asli yang disimpan + posisi pangkas terakhir, supaya zoom ulang tetap tajam.
+    const orig = new Image();
+    orig.onload = function () {
+      setImage(orig, false);
+      st.srcUrl = savedSrc.src;
+      st.zoom = Math.max(1, Math.min(4, Number(savedSrc.z) || 1));
+      st.rot = [0, 90, 180, 270].indexOf(savedSrc.rot) >= 0 ? savedSrc.rot : 0;
+      st.ox = (Number(savedSrc.fx) || 0) * viewSize();
+      st.oy = (Number(savedSrc.fy) || 0) * viewSize();
+      zoom.value = String(st.zoom);
+      clamp(); draw();
+    };
+    orig.src = savedSrc.src;
+  } else if (playerAccount.avatar) {
     const cur = new Image();
     cur.onload = function () { setImage(cur, false); };
     cur.src = playerAccount.avatar;
@@ -571,15 +609,19 @@ function openProfileEditor() {
     reader.onload = function () {
       const raw = new Image();
       raw.onload = function () {
-        // Foto besar dari kamera dikecilkan dulu (maks 1024 px) supaya ringan.
-        const maxSide = 1024, w = raw.width, h = raw.height, k = Math.min(1, maxSide / Math.max(w, h));
-        if (k >= 1) { setImage(raw, true); return; }
+        // Foto besar dari kamera dikecilkan dulu (maks 1280 px) supaya ringan tapi tetap tajam.
+        const w = raw.width, h = raw.height, k = Math.min(1, V20_SRC_MAX_SIDE / Math.max(w, h));
         const c = document.createElement("canvas");
-        c.width = Math.round(w * k); c.height = Math.round(h * k);
-        c.getContext("2d").drawImage(raw, 0, 0, c.width, c.height);
+        c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+        const cx = c.getContext("2d");
+        cx.imageSmoothingQuality = "high";
+        cx.drawImage(raw, 0, 0, c.width, c.height);
+        let url = "";
+        try { url = c.toDataURL("image/jpeg", 0.88); } catch (err) { url = ""; }
+        if (!url) { setImage(raw, true); return; }
         const small = new Image();
-        small.onload = function () { setImage(small, true); };
-        small.src = c.toDataURL("image/jpeg", 0.9);
+        small.onload = function () { setImage(small, true); st.srcUrl = url; };
+        small.src = url;
       };
       raw.src = reader.result;
       file.value = "";
@@ -628,19 +670,30 @@ function openProfileEditor() {
     playerAccount.name = cleanPlayerName(nameIn.value); // account.js
     v20State.motto = mottoIn.value.trim().slice(0, 40);
     v20State.frame = frame;
+    let srcToKeep;
     if (st.removed && !st.img) {
       playerAccount.avatar = "";
+      srcToKeep = null;
     } else if (st.img && st.dirty) {
-      const out = document.createElement("canvas");
-      out.width = V20_CROP_OUT; out.height = V20_CROP_OUT;
-      drawTo(out.getContext("2d"), V20_CROP_OUT);
-      try {
-        const url = out.toDataURL("image/jpeg", 0.86);
-        if (url.length <= 100000) playerAccount.avatar = url;
-      } catch (err) { /* abaikan */ }
+      let url = "";
+      [V20_CROP_OUT, 384, 256].some(function (size) {
+        const out = document.createElement("canvas");
+        out.width = size; out.height = size;
+        drawTo(out.getContext("2d"), size);
+        return [0.9, 0.84, 0.78, 0.7].some(function (q) {
+          try { url = out.toDataURL("image/jpeg", q); } catch (err) { url = ""; return true; }
+          return url.length <= V20_AVATAR_MAX;
+        }) && url.length <= V20_AVATAR_MAX;
+      });
+      if (url && url.length <= V20_AVATAR_MAX) {
+        playerAccount.avatar = url;
+        const V = viewSize();
+        srcToKeep = st.srcUrl ? { src: st.srcUrl, z: st.zoom, rot: st.rot, fx: st.ox / V, fy: st.oy / V, sig: v20AvatarSig(url) } : null;
+      }
     }
     v20ApplyFrame();
     if (typeof saveGame === "function") saveGame();
+    if (srcToKeep !== undefined) v20SaveAvatarSrc(srcToKeep);
     updateAccountBar();
     close();
     const ks = document.getElementById("kamar-screen");
