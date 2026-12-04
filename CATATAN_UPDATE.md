@@ -1,5 +1,21 @@
 # Catatan Update Accurant Arena
 
+## v22 (4 Des 2026)
+
+| Bagian | Sekarang |
+|---|---|
+| Gambar tidak di-zoom | Semua gambar latar (Kamar, Akademi, Ruang Belajar, Ruang Pelatihan, Peralatan, Berpetualang, Ambil Misi, Beranda, Toko, arena latihan, tutorial) tampil utuh. Sisa layar di kiri-kanan diisi versi buram dari gambar yang sama. Ruang Pelatihan tidak lagi menoleh kanan-kiri. |
+| Surat izin dihapus | Pergi langsung masuk, tanpa surat. Isi tas surat izin dibuang. |
+| Kamar | Baru, terinspirasi gambar 1 & 2: spanduk merah bergantung di kiri (foto berbingkai, nama, lambang pangkat besar, EXP, Edit Profil), piala kemenangan + koin di atas, gulungan perkamen di kanan (Catatan Tarung, Motto, **Absen Harian** 7 hari: 20/30/40/50/60/80/150 koin, putus sehari = mulai lagi dari hari 1), **Kabar Terakhir** (3 pertarungan terakhir) di bawah. Buku = Daftar Karakter, pena = **Catatan**. |
+| Catatan | Menulis apa saja di kertas bergaris. Tersimpan otomatis, paling banyak 40 catatan × 3000 huruf. Bisa dihapus (ketuk Hapus dua kali). |
+| Edit foto profil | Di layar pangkas ada tab **Galeri / Filter / Atur**. Filter: Normal, Hangat, Dingin, Senja, Hitam Putih, Sepia, Pudar, Dramatis, Arcane. Atur: Kecerahan, Kontras, Saturasi, Kehangatan, Putar 90°, Balik, Atur ulang. Hasil edit diingat saat foto dibuka lagi. |
+| Beranda | Kamar pindah ke paling bawah kolom kiri (Toko & Museum tetap). Tombol **Masuk** di bawah Pergi = langsung ke Akademi Sihir. |
+| Pergi | Kartu bergambar **Berpetualang** dan **Bertempur** (gambar tidak terpotong) + 3 tujuan terkunci. Hanya deretan kartunya yang digulir ke bawah. Akademi Sihir dihapus dari sini. |
+| Akademi Sihir | Tombol Ruang Pelatihan lebih kecil, naik, di antara dua api unggun. Ambil Misi naik sedikit dan sekarang membuka **ruang perang** (gambar 6), isinya menyusul. Tombol kembali ke Beranda. |
+| Ruang Belajar | Rak tab di kanan: **Pelajari** (panduan), **Karakter** (ensiklopedia semua karakter: status, skill, sudah dimiliki atau belum), **Ramuan** (semua ramuan & cara pakai), **Kuis** (3 soal per hari dari data game, +10 koin per jawaban benar, bonus +20 kalau benar semua). |
+| Pertempuran | Bar keterangan dihapus (tulisan damage & efek sudah cukup). Di Berlatih & Tutorial karakter berdiri di tanah gambar latar, yang di belakang sedikit lebih kecil. Saat memilih sasaran, daftar skill diperkecil. |
+| Tas | Kotak item ukuran tetap (dulu memanjang memenuhi tas di layar laptop), cahaya hijau = untuk teman, merah = untuk musuh, jumlah di lencana emas. Di Berlatih & Tutorial tas muncul di atas tengah dalam satu baris. |
+
 ## v21 (4 Des 2026)
 
 | Bagian | Sekarang |

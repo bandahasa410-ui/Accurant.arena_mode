@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="css/v19.css">
   <link rel="stylesheet" href="css/v20.css">
   <link rel="stylesheet" href="css/profil.css">
+  <link rel="stylesheet" href="css/v22.css">
 </head>
 <body>
 
@@ -99,18 +100,23 @@
 
     <p class="home-note hidden" id="home-note"></p>
 
-    <!-- v20: kolom kiri (Toko, Museum, Kamar), kartu Pergi di kanan, ikon kecil di pojok kanan bawah.
+    <!-- v20/v22: kolom kiri (Toko, Museum di atas, Kamar paling bawah), kartu Pergi + tombol Masuk (Akademi Sihir)
+         di kanan, ikon kecil di pojok kanan bawah.
          Id tombol lama dipertahankan supaya main.js tetap jalan. -->
     <div class="lobby-left">
       <button class="lobby-tab" id="home-shop-btn" aria-label="Toko"><span class="lt-art lt-art-shop"></span><svg class="ic"><use href="#ic-shop"/></svg><span class="lt-label">Toko</span></button>
       <button class="lobby-tab" id="home-museum-btn" aria-label="Museum"><span class="lt-art lt-art-museum"></span><svg class="ic"><use href="#ic-museum"/></svg><span class="lt-label">Museum</span></button>
-      <button class="lobby-kamar" id="home-kamar-btn" aria-label="Kamar"><span class="lk-art"></span><span class="lk-body"><svg class="ic"><use href="#ic-bed"/></svg><span class="lk-label">Kamar</span><span class="lk-sub">Profil &amp; surat izin</span></span></button>
+      <button class="lobby-kamar" id="home-kamar-btn" aria-label="Kamar"><span class="lk-art"></span><span class="lk-body"><svg class="ic"><use href="#ic-bed"/></svg><span class="lk-label">Kamar</span><span class="lk-sub">Profil, catatan &amp; absen</span></span></button>
     </div>
 
     <div class="lobby-play">
       <button class="lobby-pergi" id="home-pergi-btn" aria-label="Pergi">
         <span class="lp-art"></span>
-        <span class="lp-body"><svg class="ic ic-lg"><use href="#ic-go"/></svg><span class="lp-label">Pergi</span><span class="lp-sub">Petualangan · Akademi · Arena</span></span>
+        <span class="lp-body"><svg class="ic ic-lg"><use href="#ic-go"/></svg><span class="lp-label">Pergi</span><span class="lp-sub">Petualangan · Arena</span></span>
+      </button>
+      <button class="lobby-masuk" id="home-masuk-btn" aria-label="Masuk Akademi Sihir">
+        <span class="lm-art"></span>
+        <span class="lm-body"><span class="lm-label">Masuk</span><span class="lm-sub">Akademi Sihir</span></span>
       </button>
       <!-- tombol lama (disembunyikan): masih dipakai arena.js & uiPatches.js -->
       <button class="hidden" id="home-arena-btn" tabindex="-1" aria-hidden="true">Masuk Arena</button>
@@ -239,18 +245,18 @@
   </main>
 
 
-  <!-- ===== v20: LAYAR-LAYAR BARU (isinya digambar js/v20.js, gayanya css/v20.css) =====
-       Kamar -> Surat Izin. Pergi -> Berpetualang / Akademi Sihir / Bertempur (Menu Arena).
-       Akademi: Gerbang -> Halaman Akademi -> Ruang Belajar / Ruang Pelatihan (-> Peralatan, Berlatih, Tutorial). -->
+  <!-- ===== v20/v22: LAYAR-LAYAR BARU (isinya digambar js/v20.js & js/v22.js, gayanya css/v20.css & css/v22.css) =====
+       Kamar -> Catatan. Pergi -> Berpetualang / Bertempur (Menu Arena).
+       Beranda "Masuk" -> Akademi Sihir -> Ruang Belajar / Ruang Pelatihan (-> Peralatan, Berlatih, Tutorial) / Ambil Misi. -->
   <main class="v20-screen kamar-screen hidden" id="kamar-screen">
     <!-- Tombol Daftar Karakter (buku di sebelah kiri meja). Ditaruh di sini supaya main.js bisa memasang klik;
          v20.js memindahkannya ke atas gambar kamar. -->
     <button class="v20-hot hot-daftar" id="home-daftar-btn" aria-label="Daftar Karakter"><svg class="ic"><use href="#ic-book"/></svg><span class="hot-label">Daftar</span></button>
   </main>
-  <main class="v20-screen surat-screen hidden" id="surat-screen"></main>
+  <main class="v20-screen catatan-screen hidden" id="catatan-screen"></main>
   <main class="v20-screen pergi-screen hidden" id="pergi-screen"></main>
   <main class="v20-screen petualang-screen hidden" id="petualang-screen"></main>
-  <main class="v20-screen gerbang-screen hidden" id="gerbang-screen"></main>
+  <main class="v20-screen misi-screen hidden" id="misi-screen"></main>
   <main class="v20-screen akademi-screen hidden" id="akademi-screen"></main>
   <main class="v20-screen belajar-screen hidden" id="belajar-screen"></main>
   <main class="v20-screen pelatihan-screen hidden" id="pelatihan-screen"></main>
@@ -406,6 +412,7 @@
   <script src="js/v20.js"></script>
   <script src="js/tutorial.js"></script>
   <script src="js/profil.js"></script>
+  <script src="js/v22.js"></script>
   <script>
     // Daftarkan service worker (hanya jalan di http/https, bukan file://)
     if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {

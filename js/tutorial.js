@@ -279,7 +279,7 @@ function tutStageWon() {
       kicker: "Tutorial selesai", title: "Kamu siap bertarung!",
       lines: [
         "Kamu sudah paham: pilih karakter → skill → sasaran, skill area, ramuan, dan 2 lawan 2.",
-        "Sekarang coba Berlatih melawan Junior atau Senior, atau Bertempur di Arena (butuh Surat Izin Bertempur)."
+        "Sekarang coba Berlatih melawan Junior atau Senior, atau Bertempur di Arena lewat tombol Pergi di Beranda."
       ],
       buttons: [{ label: "Ke Ruang Pelatihan", primary: true, onClick: tutExitToRoom }]
     });
@@ -396,7 +396,7 @@ renderTeamSlots = (function (orig) { // fighters.js
 })(renderTeamSlots);
 
 /* ---------- Tahap 1-2: sasaran = boneka di gambar latar ----------
-   Latar dipasang "cover" dan rata kanan (css/v20.css), jadi posisi tiap boneka
+   Latar dipasang utuh di tengah layar ("contain", css/v22.css), jadi posisi tiap boneka
    di layar bisa dihitung dari ukuran layar. Kotak karakter musuh (boneka)
    dipindah ke situ: yang terlihat adalah boneka gambar + penanda sasaran. */
 const TUT_BG_RATIO = 2048 / 1144;
@@ -412,8 +412,8 @@ function tutPlacePins() {
   document.body.classList.toggle("tut-pinned", !!pins);
   document.body.classList.toggle("tut-pinned5", !!pins && pins.length >= 5);
   if (!pins) return;
-  const dispW = Math.max(W, H * TUT_BG_RATIO), dispH = dispW / TUT_BG_RATIO;
-  const offX = W - dispW, offY = (H - dispH) / 2;   // background-position: right center
+  const dispW = Math.min(W, H * TUT_BG_RATIO), dispH = dispW / TUT_BG_RATIO;
+  const offX = (W - dispW) / 2, offY = (H - dispH) / 2;   // gambar utuh di tengah (contain, css/v22.css)
   pins.forEach(function (p, i) {
     const el = document.querySelector('#enemy-slots .fighter[data-unit-id="enemy_' + TUT_DUMMY_PREFIX + (i + 1) + '"]');
     if (!el) return;
@@ -517,7 +517,6 @@ body.tut-pinned .team-enemy .fighter.tut-pin { position: fixed; z-index: 6; widt
 .fighter.tut-pin.dead .tut-reticle::after { transform: translate(-50%, -50%) rotate(-45deg); }
 @keyframes tut-ret { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(1.12); } }
 body.tut-pinned .vs-text { opacity: 0; }
-body.tut-pinned5 .arena-divider .battle-log { right: 44%; }
 body.tut-aiming #skill-panel #skill-list { display: none; }
 body.tut-aiming #skill-panel { padding-top: 4px; padding-bottom: 4px; }
 body.tut-aiming.skill-panel-open { padding-bottom: 0; }

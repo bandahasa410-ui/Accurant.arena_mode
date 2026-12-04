@@ -1,27 +1,21 @@
 /* ============================================
    ACCURANT - V20.JS
    Upgrade v20 (dimuat setelah baca.js). Gayanya ada di css/v20.css.
+   Sejak v22 sebagian layar digambar ulang di js/v22.js (Kamar, Catatan, Pergi,
+   Ruang Belajar, Ambil Misi). Surat izin sudah dihapus.
 
-   1. Beranda baru: Toko/Museum/Kamar di kiri, kartu "Pergi" di kanan,
-      Data/Setelan/Keluar jadi ikon kecil di pojok kanan bawah.
-      Foto profil di beranda diketuk = masuk Kamar.
-   2. Kamar: profil lengkap (nama, pangkat, level, motto, catatan tarung),
-      Edit Profil (pangkas/geser/zoom/putar foto, nama, motto, bingkai foto),
-      buku di meja = Daftar Karakter, pena di tengah meja = Surat Izin.
-   3. Surat Izin: secarik kertas "Ingin pergi ke mana?" dengan 3 pilihan.
-      Surat yang ditulis masuk ke tas (paling banyak V20_PERMIT_MAX per tujuan).
-   4. Pergi: Berpetualang, Akademi Sihir, Bertempur (+2 slot terkunci).
-      Setiap kepergian ditagih "Sudah punya surat izin?" dan pemain
-      menyerahkan surat dari tasnya.
-   5. Berpetualang: "Sabar, guild-mu belum ada" (surat dikembalikan).
-   6. Akademi Sihir: gerbang (tombol Masuk) -> halaman akademi dengan
-      Ruang Belajar (pintu), Ruang Pelatihan (tangga), Ambil Misi (segera).
-   7. Ruang Belajar: bar "Pelajari" di kanan (isi panduan Baca), melebar ke kiri.
-   8. Ruang Pelatihan: kamera menoleh pelan kanan-kiri, tombol Berlatih &
-      Tutorial, "Lihat Peralatan" (6 tongkat, belum dijual).
-   9. Berlatih: lawan Junior/Senior, 1-2 karakter, Easy/Normal/Hard.
+   1. Beranda: Toko/Museum di kiri atas, Kamar di kiri bawah, kartu "Pergi"
+      + tombol "Masuk" (langsung ke Akademi Sihir) di kanan.
+   2. Kamar: lihat js/v22.js. Edit Profil: js/profil.js.
+   3. Berpetualang: "Sabar, guild-mu belum ada".
+   4. Akademi Sihir: Ruang Belajar (pintu), Ruang Pelatihan (di antara dua api unggun),
+      Ambil Misi (ruang perang, isinya menyusul).
+   5. Ruang Pelatihan: tombol Berlatih & Tutorial, "Lihat Peralatan" (6 tongkat, belum dijual).
+   6. Berlatih: lawan Junior/Senior, 1-2 karakter, Easy/Normal/Hard.
    Tutorial ada di js/tutorial.js.
 
+   Semua gambar latar ditampilkan UTUH (tidak di-zoom): v20Scene() memakai ukuran
+   "contain", sisa layar diisi versi buram dari gambar yang sama.
    Pangkat (sementara mengikuti level akun, 5 level per pangkat): lihat V20_RANKS.
    ============================================ */
 
@@ -51,11 +45,13 @@ function v20Back(text, onClick) {
   return b;
 }
 
-/** Gambar latar yang menutupi layar dengan perbandingan tetap, tombol diletakkan dalam % gambar. */
+/** Gambar latar utuh (tidak di-zoom) di tengah layar, tombol diletakkan dalam % gambar.
+    Sisa layar di kiri-kanan / atas-bawah diisi versi buram gambar yang sama (css/v20.css bagian 2). */
 function v20Scene(src, ratio, cls) {
   const sc = v20El("div", "v20-scene " + (cls || ""));
   sc.style.setProperty("--ar", String(ratio));
-  sc.style.backgroundImage = "url('" + src + "')";
+  // alamat lengkap: url() relatif di dalam variabel CSS dibaca relatif ke file css/, bukan ke halaman
+  sc.style.setProperty("--img", "url('" + new URL(src, document.baseURI).href + "')");
   return sc;
 }
 
@@ -84,7 +80,7 @@ function v20Toast(text) {
 }
 
 const V20_SCREENS = [
-  "kamar-screen", "surat-screen", "pergi-screen", "petualang-screen", "gerbang-screen",
+  "kamar-screen", "catatan-screen", "pergi-screen", "petualang-screen", "misi-screen",
   "akademi-screen", "belajar-screen", "pelatihan-screen", "peralatan-screen", "berlatih-screen"
 ];
 
@@ -113,14 +109,6 @@ function v20Show(id) {
 
 
 /* ---------- 1. Data tambahan v20 (ikut tersimpan lewat storage.js) ---------- */
-const V20_PERMIT_MAX = 5;
-const V20_PERMITS = {
-  adventure: { name: "Surat Izin Berpetualang", short: "Berpetualang", ask: "Ingin berpetualang", icon: "🧭", rgb: "120, 200, 140" },
-  academy:   { name: "Surat Izin Akademi Sihir", short: "Akademi Sihir", ask: "Ingin ke akademi sihir", icon: "🔮", rgb: "150, 130, 255" },
-  battle:    { name: "Surat Izin Bertempur", short: "Bertempur", ask: "Ingin bertempur", icon: "⚔️", rgb: "240, 120, 100" }
-};
-const V20_PERMIT_ORDER = ["adventure", "academy", "battle"];
-
 const V20_FRAMES = {
   emas:   { name: "Emas",   c: "#fff1c4, #c9a24b, #5c4520, #e8c874, #8a6a2a, #fff1c4" },
   perak:  { name: "Perak",  c: "#ffffff, #b9c2cf, #5d6673, #e3e8ef, #7d8794, #ffffff" },
@@ -129,25 +117,50 @@ const V20_FRAMES = {
   arcane: { name: "Arcane", c: "#e6dcff, #7b5cff, #251660, #b6a3ff, #4a35b0, #e6dcff" }
 };
 
+const V20_NOTES_MAX = 40, V20_NOTE_LEN = 3000, V20_HISTORY_MAX = 8;
+
 function v20DefaultState() {
   return {
-    permits: { adventure: 0, academy: 0, battle: 0 },
     motto: "",
     frame: "emas",
-    stats: { wins: 0, losses: 0 }
+    stats: { wins: 0, losses: 0 },
+    notes: [],                       // Catatan di meja Kamar: { id, t (judul), b (isi), d (waktu) }
+    checkin: { streak: 0, last: "" }, // Absen harian (hari ke-1..7, lalu ulang)
+    history: [],                     // pertarungan terakhir: { w (menang?), m (mode), e (lawan), d (waktu) }
+    quiz: { last: "", ok: 0, total: 0 } // Kuis harian Ruang Belajar
   };
 }
 
 function v20Sanitize(raw) {
   const s = v20DefaultState();
   if (!raw || typeof raw !== "object") return s;
-  const p = raw.permits || {};
-  V20_PERMIT_ORDER.forEach(function (k) { s.permits[k] = toSafeInt(p[k], 0, V20_PERMIT_MAX, 0); }); // storage.js
   if (typeof raw.motto === "string") s.motto = raw.motto.trim().slice(0, 40);
   if (typeof raw.frame === "string" && V20_FRAMES[raw.frame]) s.frame = raw.frame;
   const st = raw.stats || {};
   s.stats.wins = toSafeInt(st.wins, 0, 1000000, 0);
-  s.stats.losses = toSafeInt(st.losses, 0, 1000000, 0);
+  s.stats.losses = toSafeInt(st.losses, 0, 1000000, 0); // storage.js
+  if (Array.isArray(raw.notes)) {
+    s.notes = raw.notes.filter(function (n) { return n && typeof n === "object"; }).slice(0, V20_NOTES_MAX).map(function (n, i) {
+      return {
+        id: typeof n.id === "string" ? n.id.slice(0, 24) : "n" + i,
+        t: typeof n.t === "string" ? n.t.slice(0, 40) : "",
+        b: typeof n.b === "string" ? n.b.slice(0, V20_NOTE_LEN) : "",
+        d: toSafeInt(n.d, 0, 9e15, 0)
+      };
+    });
+  }
+  const c = raw.checkin || {};
+  s.checkin.streak = toSafeInt(c.streak, 0, 7, 0);
+  if (typeof c.last === "string" && /^\d{4}-\d{2}-\d{2}$/.test(c.last)) s.checkin.last = c.last;
+  if (Array.isArray(raw.history)) {
+    s.history = raw.history.filter(function (h) { return h && typeof h === "object"; }).slice(0, V20_HISTORY_MAX).map(function (h) {
+      return { w: !!h.w, m: String(h.m || "").slice(0, 20), e: String(h.e || "").slice(0, 40), d: toSafeInt(h.d, 0, 9e15, 0) };
+    });
+  }
+  const q = raw.quiz || {};
+  if (typeof q.last === "string" && /^\d{4}-\d{2}-\d{2}$/.test(q.last)) s.quiz.last = q.last;
+  s.quiz.ok = toSafeInt(q.ok, 0, 1000000, 0);
+  s.quiz.total = toSafeInt(q.total, 0, 1000000, 0);
   return s;
 }
 
@@ -190,9 +203,22 @@ resetAllData = (function (orig) { // storage.js
 })(resetAllData);
 
 // Catatan menang/kalah (tutorial tidak dihitung: tutorial.js menyela lebih dulu)
+/** Catat pertarungan untuk "Kabar Terakhir" di Kamar. */
+function v20PushHistory(won) {
+  try {
+    const mode = (typeof lastBattle !== "undefined" && lastBattle && lastBattle.mode) || "";
+    const names = (typeof ARENA_MODE_NAME !== "undefined" && ARENA_MODE_NAME[mode]) || "Pertarungan";
+    const foes = (typeof allUnits !== "undefined" ? allUnits : []).filter(function (u) { return u.team === "enemy"; })
+      .map(function (u) { return u.name; }).slice(0, 3).join(", ");
+    v20State.history.unshift({ w: !!won, m: names, e: foes, d: Date.now() });
+    v20State.history = v20State.history.slice(0, V20_HISTORY_MAX);
+  } catch (e) { /* abaikan */ }
+}
+
 handleBattleWin = (function (orig) { // account.js
   return function () {
     v20State.stats.wins += 1;
+    v20PushHistory(true);
     return orig.apply(this, arguments); // menyimpan lewat addAccountRewards
   };
 })(handleBattleWin);
@@ -200,16 +226,12 @@ handleBattleWin = (function (orig) { // account.js
 handleBattleLoss = (function (orig) { // account.js
   return function () {
     v20State.stats.losses += 1;
+    v20PushHistory(false);
     const r = orig.apply(this, arguments);
     if (typeof saveGame === "function") saveGame();
     return r;
   };
 })(handleBattleLoss);
-
-function v20PermitTotal() {
-  return V20_PERMIT_ORDER.reduce(function (n, k) { return n + v20State.permits[k]; }, 0);
-}
-
 
 /* ---------- 2. Pangkat (sementara mengikuti level akun) ----------
    6 pangkat dari Alex (4 Des 2026), lambangnya di assets/v20/pangkat/. */
@@ -291,8 +313,8 @@ function goToPergi() {
 
 
 /* ---------- 4. Kamar ---------- */
-const V20_KAMAR = { src: "assets/v20/kamar.jpg", ratio: 512 / 286, daftar: [31, 61], surat: [45.5, 64] };
-let kamarHintShown = false;
+// Gambar kamar + titik tombol (dalam % gambar): buku = Daftar Karakter, pena = Catatan.
+const V20_KAMAR = { src: "assets/v20/kamar.jpg", ratio: 512 / 286, daftar: [31, 61], pena: [45.5, 64] };
 
 function v20AvatarNode(cls) {
   const wrap = v20El("span", "v20-avatar " + (cls || ""));
@@ -322,319 +344,10 @@ function v20RankBadge(level, cls) {
   return b;
 }
 
-function renderKamar(screen) {
-  // Tombol Daftar (dari index.html) dipindah ke atas gambar sebelum isi lama dibuang.
-  const daftar = document.getElementById("home-daftar-btn");
-  screen.innerHTML = "";
-
-  const scene = v20Scene(V20_KAMAR.src, V20_KAMAR.ratio, "km-scene");
-  if (daftar) {
-    daftar.classList.add("v20-hot", "hot-daftar");
-    daftar.style.setProperty("--x", V20_KAMAR.daftar[0] + "%");
-    daftar.style.setProperty("--y", V20_KAMAR.daftar[1] + "%");
-    scene.appendChild(daftar);
-  }
-  const surat = v20Hot(V20_KAMAR.surat[0], V20_KAMAR.surat[1], "hot-surat");
-  surat.setAttribute("aria-label", "Buat Surat Izin");
-  const pena = new Image();
-  pena.src = "assets/v20/pena.png";
-  pena.alt = "";
-  pena.className = "hot-pena";
-  surat.appendChild(pena);
-  surat.appendChild(v20El("span", "hot-label", "Surat Izin"));
-  surat.addEventListener("click", goToSurat);
-  scene.appendChild(surat);
-  screen.appendChild(scene);
-  screen.appendChild(v20El("div", "v20-vignette"));
-
-  // Bar profil di kiri
-  const strip = v20El("aside", "km-strip");
-  strip.appendChild(v20Back("Beranda", goToHomeScreen));
-
-  const head = v20El("div", "km-head");
-  const av = v20El("button", "km-avatar-btn");
-  av.type = "button";
-  av.setAttribute("aria-label", "Edit foto profil");
-  av.appendChild(v20AvatarNode("km-avatar"));
-  av.appendChild(v20El("span", "km-avatar-lv", "Lv. " + playerAccount.level));
-  av.addEventListener("click", openProfileEditor);
-  head.appendChild(av);
-  const who = v20El("div", "km-who");
-  who.appendChild(v20El("div", "km-name", playerAccount.name));
-  who.appendChild(v20RankBadge(playerAccount.level, "km-rank"));
-  head.appendChild(who);
-  strip.appendChild(head);
-
-  const need = expNeededForLevel(playerAccount.level); // account.js
-  const lv = v20El("div", "km-level");
-  const lvTop = v20El("div", "km-level-top");
-  lvTop.appendChild(v20El("span", "km-level-num", "Level " + playerAccount.level));
-  lvTop.appendChild(v20El("span", "km-level-exp", playerAccount.exp + "/" + need + " EXP"));
-  lv.appendChild(lvTop);
-  const bar = v20El("div", "km-exp-bar");
-  const fill = v20El("div", "km-exp-fill");
-  fill.style.width = Math.max(0, Math.min(100, (playerAccount.exp / need) * 100)) + "%";
-  bar.appendChild(fill);
-  lv.appendChild(bar);
-  const nextLv = v20NextRankLevel(playerAccount.level);
-  lv.appendChild(v20El("div", "km-next", nextLv ? "Naik pangkat ke " + V20_RANKS[v20RankIndex(playerAccount.level) + 1].name + " di Level " + nextLv : "Pangkat tertinggi"));
-  strip.appendChild(lv);
-
-  strip.appendChild(v20El("p", "km-motto" + (v20State.motto ? "" : " empty"), v20State.motto ? "“" + v20State.motto + "”" : "Belum ada motto. Tulis di Edit Profil."));
-
-  const stats = v20El("div", "km-stats");
-  function stat(label, value) {
-    const s = v20El("div", "km-stat");
-    s.appendChild(v20El("span", "km-stat-val", String(value)));
-    s.appendChild(v20El("span", "km-stat-lbl", label));
-    stats.appendChild(s);
-  }
-  stat("Menang", v20State.stats.wins);
-  stat("Kalah", v20State.stats.losses);
-  stat("Karakter", getAvailableCharacters().length);
-  stat("Surat", v20PermitTotal());
-  strip.appendChild(stats);
-
-  const edit = v20El("button", "km-edit-btn", "✎ Edit Profil");
-  edit.type = "button";
-  edit.addEventListener("click", openProfileEditor);
-  strip.appendChild(edit);
-  screen.appendChild(strip);
-
-  if (!kamarHintShown) {
-    kamarHintShown = true;
-    v20Toast("Ketuk buku untuk Daftar Karakter, ketuk pena untuk menulis surat izin.");
-  }
-}
-
-
 /* ---------- 4b. Edit Profil: lihat js/profil.js (openProfileEditor) ---------- */
 
 
-/* ---------- 5. Surat Izin ---------- */
-function goToSurat() {
-  const s = v20Show("surat-screen");
-  renderSurat(s);
-}
-
-function v20BagRow(cls) {
-  const row = v20El("div", "v20-bag " + (cls || ""));
-  row.appendChild(v20El("span", "v20-bag-title", "🎒 Tas"));
-  V20_PERMIT_ORDER.forEach(function (k) {
-    const p = V20_PERMITS[k];
-    const chip = v20El("span", "v20-bag-chip" + (v20State.permits[k] ? "" : " zero"));
-    chip.style.setProperty("--pc", p.rgb);
-    chip.dataset.permit = k;
-    chip.appendChild(v20El("span", "", p.icon));
-    chip.appendChild(v20El("span", "v20-bag-name", p.short));
-    chip.appendChild(v20El("b", "v20-bag-n", "×" + v20State.permits[k]));
-    row.appendChild(chip);
-  });
-  return row;
-}
-
-function renderSurat(screen) {
-  screen.innerHTML = "";
-  screen.appendChild(v20El("div", "sr-desk"));
-  screen.appendChild(v20El("div", "v20-vignette"));
-
-  const top = v20El("div", "v20-topbar");
-  top.appendChild(v20Back("Kamar", goToKamar));
-  const bag = v20BagRow("sr-bag");
-  top.appendChild(bag);
-  screen.appendChild(top);
-
-  const paper = v20El("div", "sr-paper");
-  paper.appendChild(v20El("div", "sr-kicker", "Surat Izin"));
-  paper.appendChild(v20El("p", "sr-to", "Kepada Penjaga Gerbang Accurant,"));
-  paper.appendChild(v20El("p", "sr-line", "Dengan surat ini, saya memohon izin untuk pergi."));
-
-  const q = v20El("div", "sr-question");
-  q.appendChild(v20El("span", "sr-q-text", "Ingin pergi ke mana?"));
-  paper.appendChild(q);
-
-  const opts = v20El("div", "sr-options");
-  V20_PERMIT_ORDER.forEach(function (k, i) {
-    const p = V20_PERMITS[k];
-    const b = v20El("button", "sr-opt");
-    b.type = "button";
-    b.style.setProperty("--i", String(i));
-    b.style.setProperty("--pc", p.rgb);
-    b.appendChild(v20El("span", "sr-box"));
-    b.appendChild(v20El("span", "sr-opt-text", "“" + p.ask + "”"));
-    b.appendChild(v20El("span", "sr-opt-n", "di tas ×" + v20State.permits[k]));
-    b.addEventListener("click", function () { writePermit(k, b, paper); });
-    opts.appendChild(b);
-  });
-  paper.appendChild(opts);
-
-  const sign = v20El("div", "sr-sign");
-  sign.appendChild(v20El("span", "sr-sign-lbl", "Tertanda,"));
-  sign.appendChild(v20El("span", "sr-sign-name", playerAccount.name));
-  paper.appendChild(sign);
-  paper.appendChild(v20El("div", "sr-seal"));
-  screen.appendChild(paper);
-
-  const quill = new Image();
-  quill.src = "assets/v20/pena.png";
-  quill.alt = "";
-  quill.className = "sr-quill";
-  screen.appendChild(quill);
-}
-
-let suratBusy = false;
-function writePermit(kind, btn, paper) {
-  if (suratBusy) return;
-  const p = V20_PERMITS[kind];
-  if (v20State.permits[kind] >= V20_PERMIT_MAX) {
-    v20Toast("Tasmu sudah berisi " + V20_PERMIT_MAX + " " + p.name + ". Pakai dulu sebelum menulis lagi.");
-    btn.classList.remove("shake"); void btn.offsetWidth; btn.classList.add("shake");
-    return;
-  }
-  suratBusy = true;
-  paper.querySelectorAll(".sr-opt").forEach(function (b) { b.classList.toggle("chosen", b === btn); });
-  paper.classList.add("writing");
-  const quill = document.querySelector("#surat-screen .sr-quill");
-  if (quill) quill.classList.add("writing");
-
-  setTimeout(function () {
-    paper.classList.add("sealed");
-  }, 900);
-  setTimeout(function () {
-    v20State.permits[kind] += 1;
-    if (typeof saveGame === "function") saveGame();
-    paper.classList.add("fly");
-    v20Toast("✉ " + p.name + " masuk ke tas (×" + v20State.permits[kind] + ").");
-  }, 1700);
-  setTimeout(function () {
-    suratBusy = false;
-    const s = document.getElementById("surat-screen");
-    if (s && !s.classList.contains("hidden")) renderSurat(s);
-  }, 2400);
-}
-
-
-/* ---------- 6. Pergi & tagihan surat izin ---------- */
-const V20_DESTINATIONS = [
-  { id: "adventure", label: "Berpetualang", sub: "Keluar kota bersama guild", icon: "🧭", go: function () { goToPetualang(); }, permit: "adventure", keep: true },
-  { id: "academy", label: "Akademi Sihir", sub: "Ability Classroom", icon: "🔮", go: function () { goToGerbang(); }, permit: "academy" },
-  { id: "battle", label: "Bertempur", sub: "Arena: Roulette & Roster", icon: "⚔️", go: function () { goToArenaMenu(); }, permit: "battle" }, // arena.js
-  { id: "lock1", locked: true },
-  { id: "lock2", locked: true }
-];
-
-function renderPergi(screen) {
-  screen.innerHTML = "";
-  screen.appendChild(v20El("div", "pg-bg"));
-  screen.appendChild(v20El("div", "v20-vignette"));
-  const top = v20El("div", "v20-topbar");
-  top.appendChild(v20Back("Beranda", goToHomeScreen));
-  top.appendChild(v20BagRow("pg-bag"));
-  screen.appendChild(top);
-
-  const wrap = v20El("div", "pg-wrap");
-  const head = v20El("div", "pg-head");
-  head.appendChild(v20El("div", "pg-kicker", "Gerbang Kota"));
-  head.appendChild(v20El("h2", "pg-title", "Pergi"));
-  wrap.appendChild(head);
-
-  const list = v20El("div", "pg-list");
-  V20_DESTINATIONS.forEach(function (d, i) {
-    const b = v20El("button", "pg-btn" + (d.locked ? " locked" : ""));
-    b.type = "button";
-    b.style.setProperty("--i", String(i));
-    if (d.locked) {
-      b.appendChild(v20Icon("ic-lock", "pg-lock"));
-      b.appendChild(v20El("span", "pg-btn-label", "Terkunci"));
-      b.addEventListener("click", function () { v20Toast("Tujuan ini belum dibuka. Tunggu update berikutnya."); });
-    } else {
-      const p = V20_PERMITS[d.permit];
-      b.style.setProperty("--pc", p.rgb);
-      b.appendChild(v20El("span", "pg-btn-ic", d.icon));
-      const t = v20El("span", "pg-btn-text");
-      t.appendChild(v20El("span", "pg-btn-label", d.label));
-      t.appendChild(v20El("span", "pg-btn-sub", d.sub));
-      b.appendChild(t);
-      b.appendChild(v20El("span", "pg-btn-permit" + (v20State.permits[d.permit] ? "" : " zero"), "✉ " + v20State.permits[d.permit]));
-      b.addEventListener("click", function () { askPermit(d); });
-    }
-    list.appendChild(b);
-  });
-  wrap.appendChild(list);
-  screen.appendChild(wrap);
-}
-
-/** "Sudah punya surat izin?" Pemain menyerahkan surat yang cocok dari tasnya. */
-function askPermit(dest) {
-  v20CloseOverlays();
-  const need = dest.permit;
-  const p = V20_PERMITS[need];
-  const modal = v20El("div", "v20-modal pm-wrap");
-  const box = v20El("div", "pm-box");
-  box.style.setProperty("--pc", p.rgb);
-  box.appendChild(v20El("div", "pm-guard", "🛡️"));
-  box.appendChild(v20El("h3", "pm-title", "Sudah punya surat izin?"));
-  box.appendChild(v20El("p", "pm-sub", "Tujuan: " + dest.label + ". Serahkan " + p.name + " dari tasmu."));
-
-  const msg = v20El("p", "pm-msg");
-  const letters = v20El("div", "pm-letters");
-  let done = false;
-  V20_PERMIT_ORDER.forEach(function (k) {
-    const q = V20_PERMITS[k];
-    const n = v20State.permits[k];
-    const card = v20El("button", "pm-letter" + (n ? "" : " empty") + (k === need ? " match" : ""));
-    card.type = "button";
-    card.style.setProperty("--lc", q.rgb);
-    card.appendChild(v20El("span", "pm-letter-ic", "✉"));
-    card.appendChild(v20El("span", "pm-letter-name", q.short));
-    card.appendChild(v20El("span", "pm-letter-n", "×" + n));
-    card.disabled = !n;
-    card.addEventListener("click", function () {
-      if (done) return;
-      if (k !== need) {
-        msg.textContent = "Ini surat untuk " + q.short + ", bukan " + dest.label + ".";
-        msg.className = "pm-msg bad";
-        card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
-        return;
-      }
-      done = true;
-      card.classList.add("given");
-      if (!dest.keep) {
-        v20State.permits[need] = Math.max(0, v20State.permits[need] - 1);
-        if (typeof saveGame === "function") saveGame();
-      }
-      msg.textContent = dest.keep ? "Penjaga membaca suratmu..." : "Surat diterima. Silakan lewat.";
-      msg.className = "pm-msg ok";
-      setTimeout(function () { modal.remove(); dest.go(); }, 850);
-    });
-    letters.appendChild(card);
-  });
-  box.appendChild(v20El("div", "pm-bag-lbl", "🎒 Isi tasmu"));
-  box.appendChild(letters);
-  box.appendChild(msg);
-
-  const actions = v20El("div", "pm-actions");
-  if (!v20State.permits[need]) {
-    msg.textContent = "Kamu belum punya " + p.name + ". Tulis dulu di meja Kamar.";
-    msg.className = "pm-msg bad";
-    const write = v20El("button", "km-btn km-btn-primary", "✎ Tulis di Kamar");
-    write.type = "button";
-    write.addEventListener("click", function () { modal.remove(); goToSurat(); });
-    actions.appendChild(write);
-  }
-  const cancel = v20El("button", "km-btn", "Batal");
-  cancel.type = "button";
-  cancel.addEventListener("click", function () { modal.remove(); });
-  actions.appendChild(cancel);
-  box.appendChild(actions);
-  modal.appendChild(box);
-  modal.addEventListener("click", function (e) { if (e.target === modal) modal.remove(); });
-  document.body.appendChild(modal);
-}
-
-
-/* ---------- 7. Berpetualang ---------- */
-const V20_CASTLE = { src: "assets/v20/kastil.jpg", ratio: 1600 / 893 };
+/* ---------- 5. Berpetualang ---------- */
 const V20_VILLAGE = { src: "assets/v20/petualang.jpg", ratio: 2048 / 1144 };
 
 function goToPetualang() {
@@ -648,36 +361,18 @@ function goToPetualang() {
   const card = v20El("div", "pt-card");
   card.appendChild(v20El("div", "pt-ic", "🧭"));
   card.appendChild(v20El("h2", "pt-title", "Sabar, guild-mu belum ada"));
-  card.appendChild(v20El("p", "pt-sub", "Petualangan dibuka setelah guild berdiri. Penjaga mengembalikan surat izinmu ke tas."));
+  card.appendChild(v20El("p", "pt-sub", "Petualangan dibuka setelah guild berdiri. Sementara itu, asah kemampuanmu di Akademi Sihir."));
   s.appendChild(card);
 }
 
 
-/* ---------- 8. Akademi Sihir ---------- */
+/* ---------- 6. Akademi Sihir ---------- */
 const V20_ACADEMY = {
   src: "assets/v20/akademi.jpg", ratio: 1600 / 893,
   belajar: [57.8, 64],   // pintu utama
-  latih: [30, 74],       // di atas tangga yang turun (kiri bawah), panah ke kiri bawah
-  misi: [9.5, 84]        // kiri bawah, panah ke kiri
+  latih: [31.5, 68.5],   // di antara dua api unggun di kiri, panah ke kiri bawah (tangga)
+  misi: [9.5, 80]        // kiri bawah, panah ke kiri
 };
-
-function goToGerbang() {
-  const s = v20Show("gerbang-screen");
-  s.innerHTML = "";
-  s.appendChild(v20Scene(V20_CASTLE.src, V20_CASTLE.ratio, "gb-scene"));
-  s.appendChild(v20El("div", "v20-vignette"));
-  const top = v20El("div", "v20-topbar");
-  top.appendChild(v20Back("Pergi", goToPergi));
-  s.appendChild(top);
-  const head = v20El("div", "gb-head");
-  head.appendChild(v20El("div", "pg-kicker", "Ability Classroom"));
-  head.appendChild(v20El("h2", "pg-title", "Akademi Sihir"));
-  s.appendChild(head);
-  const enter = v20El("button", "gb-enter", "Masuk");
-  enter.type = "button";
-  enter.addEventListener("click", goToAkademi);
-  s.appendChild(enter);
-}
 
 function v20HotBtn(pos, label, arrow, cls, onClick) {
   const b = v20Hot(pos[0], pos[1], "ak-hot " + (cls || ""));
@@ -693,58 +388,22 @@ function goToAkademi() {
   const sc = v20Scene(V20_ACADEMY.src, V20_ACADEMY.ratio, "ak-scene");
   sc.appendChild(v20HotBtn(V20_ACADEMY.belajar, "Ruang Belajar", "", "ak-belajar", goToBelajar));
   sc.appendChild(v20HotBtn(V20_ACADEMY.latih, "Ruang Pelatihan", "↙", "ak-latih", goToPelatihan));
-  sc.appendChild(v20HotBtn(V20_ACADEMY.misi, "Ambil Misi", "←", "ak-misi", function () { v20Toast("Ambil Misi segera hadir."); }));
+  sc.appendChild(v20HotBtn(V20_ACADEMY.misi, "Ambil Misi", "←", "ak-misi", goToMisi)); // v22.js
   s.appendChild(sc);
   s.appendChild(v20El("div", "v20-vignette soft"));
   const top = v20El("div", "v20-topbar");
-  top.appendChild(v20Back("Keluar Akademi", goToPergi));
+  top.appendChild(v20Back("Beranda", goToHomeScreen));
   const t = v20El("div", "ak-title", "Akademi Sihir");
   top.appendChild(t);
   s.appendChild(top);
 }
 
 
-/* ---------- 9. Ruang Belajar (Pelajari = isi panduan Baca) ---------- */
-function goToBelajar() {
-  const s = v20Show("belajar-screen");
-  s.innerHTML = "";
-  s.appendChild(v20Scene("assets/v20/kelas.jpg", 512 / 286, "bl-scene"));
-  s.appendChild(v20El("div", "v20-vignette soft"));
-  const top = v20El("div", "v20-topbar");
-  top.appendChild(v20Back("Akademi", goToAkademi));
-  top.appendChild(v20El("div", "ak-title", "Ruang Belajar"));
-  s.appendChild(top);
-
-  const panel = v20El("aside", "bl-panel");
-  const tab = v20El("button", "bl-tab");
-  tab.type = "button";
-  tab.setAttribute("aria-label", "Pelajari");
-  const ic = v20El("span", "bl-tab-ic");
-  ic.innerHTML = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#0b1120" stroke="#e6cf9a" stroke-width="2"/><rect x="15" y="15" width="22" height="29" rx="2.5" fill="#bfae84" transform="rotate(-9 26 30)"/><path d="M21 17h19a2 2 0 0 1 2 2v19l-7 7H21a2 2 0 0 1-2-2V19a2 2 0 0 1 2-2z" fill="#fff6e0"/><path d="M42 38h-5a2 2 0 0 0-2 2v5z" fill="#bfae84"/><path d="M24 24h13M24 29h13M24 34h8" stroke="#0b1120" stroke-width="2.2" stroke-linecap="round"/></svg>';
-  tab.appendChild(ic);
-  tab.appendChild(v20El("span", "bl-tab-label", "Pelajari"));
-  panel.appendChild(tab);
-
-  const body = v20El("div", "bl-body");
-  const root = document.getElementById("baca-root"); // index.html, isinya digambar baca.js
-  if (root) body.appendChild(root);
-  panel.appendChild(body);
-  s.appendChild(panel);
-
-  tab.addEventListener("click", function () {
-    const open = !panel.classList.contains("open");
-    panel.classList.toggle("open", open);
-    if (open && typeof renderBacaScreen === "function") renderBacaScreen(); // baca.js
-  });
-}
-
-
-/* ---------- 10. Ruang Pelatihan & Peralatan ---------- */
+/* ---------- 7. Ruang Pelatihan & Peralatan (Ruang Belajar: js/v22.js) ---------- */
 function goToPelatihan() {
   const s = v20Show("pelatihan-screen");
   s.innerHTML = "";
-  const pan = v20El("div", "pl-pan");
-  pan.style.backgroundImage = "url('assets/v20/pelatihan.jpg')";
+  const pan = v20Scene("assets/v20/pelatihan.jpg", 2048 / 868, "pl-scene");
   const gear = v20El("button", "pl-gear");
   gear.type = "button";
   gear.appendChild(v20El("span", "pl-gear-ic", "🪄"));
@@ -821,7 +480,7 @@ function goToPeralatan() {
 }
 
 
-/* ---------- 11. Berlatih: lawan Junior/Senior, 1-2 karakter, Easy/Normal/Hard ---------- */
+/* ---------- 8. Berlatih: lawan Junior/Senior, 1-2 karakter, Easy/Normal/Hard ---------- */
 const V20_TRAIN_MAX = 2;
 const V20_TRAIN_DIFFS = ["easy", "normal", "hard"];
 const V20_TRAIN_FOES = {

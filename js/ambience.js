@@ -26,8 +26,8 @@
   const SCREEN_IDS = [
     "home-screen", "arena-menu-screen", "shop-screen", "daftar-screen", "museum-screen",
     "data-screen", "settings-screen", "baca-screen",
-    // v20: Kamar, Surat Izin, Pergi, Akademi Sihir (js/v20.js)
-    "kamar-screen", "surat-screen", "pergi-screen", "petualang-screen", "gerbang-screen", "akademi-screen",
+    // v20/v22: Kamar, Catatan, Pergi, Akademi Sihir, Ambil Misi (js/v20.js, js/v22.js)
+    "kamar-screen", "catatan-screen", "pergi-screen", "petualang-screen", "misi-screen", "akademi-screen",
     "belajar-screen", "pelatihan-screen", "peralatan-screen", "berlatih-screen",
     "selection-screen", "battle-screen", "result-screen"
   ];

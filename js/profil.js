@@ -7,6 +7,8 @@
       Ambil foto, Hapus foto saat ini. Tab Bingkai: 5 warna bingkai.
    3) Layar pangkas: ✕ dan ✓ di atas, foto di dalam lingkaran (luar lingkaran
       digelapkan), grid 3x3 muncul saat digeser/dicubit, galeri "Terbaru" di samping.
+   4) (v22) Edit foto di layar pangkas: tab Galeri | Filter (9 gaya) | Atur
+      (kecerahan, kontras, saturasi, kehangatan, putar 90°, balik).
    Semua perubahan langsung tersimpan (storage.js saveGame).
 
    Foto profil yang dipakai: 512 px (playerAccount.avatar).
@@ -400,7 +402,107 @@ function pfOpenRankSheet() {
 }
 
 
-/* ---------- 3. Layar pangkas ---------- */
+/* ---------- 3a. Edit foto: filter, kecerahan/kontras/saturasi/kehangatan, putar, balik ----------
+   Pratinjau memakai CSS filter (cepat saat digeser). Saat disimpan, warna dihitung sendiri per piksel
+   dengan rumus yang sama (jadi hasilnya sama di semua HP), lalu rona dioles dengan "soft-light". */
+const PF_FX = [
+  { id: "normal",     name: "Normal",      ops: [],                                                     tint: null },
+  { id: "hangat",     name: "Hangat",      ops: [["saturate", 1.15], ["sepia", 0.12]],                  tint: [255, 150, 60, 0.22] },
+  { id: "dingin",     name: "Dingin",      ops: [["saturate", 0.95], ["hue", -8]],                      tint: [70, 140, 255, 0.25] },
+  { id: "senja",      name: "Senja",       ops: [["contrast", 1.08], ["saturate", 1.25]],               tint: [255, 90, 120, 0.25] },
+  { id: "hitamputih", name: "Hitam Putih", ops: [["grayscale", 1], ["contrast", 1.12]],                 tint: null },
+  { id: "sepia",      name: "Sepia",       ops: [["sepia", 0.75], ["contrast", 1.05]],                  tint: null },
+  { id: "pudar",      name: "Pudar",       ops: [["contrast", 0.82], ["brightness", 1.08], ["saturate", 0.75]], tint: [255, 240, 220, 0.2] },
+  { id: "dramatis",   name: "Dramatis",    ops: [["contrast", 1.35], ["saturate", 0.85], ["brightness", 0.92]], tint: null },
+  { id: "arcane",     name: "Arcane",      ops: [["saturate", 1.2], ["hue", 12], ["contrast", 1.05]],   tint: [140, 90, 255, 0.3] }
+];
+const PF_ADJ = [["b", "Kecerahan"], ["c", "Kontras"], ["s", "Saturasi"], ["w", "Kehangatan"]];
+
+function pfDefaultEdit() { return { fx: "normal", b: 0, c: 0, s: 0, w: 0, rot: 0, flip: false }; }
+function pfCleanEdit(e) {
+  const d = pfDefaultEdit();
+  if (!e || typeof e !== "object") return d;
+  if (PF_FX.some(function (f) { return f.id === e.fx; })) d.fx = e.fx;
+  PF_ADJ.forEach(function (a) { const v = Math.round(Number(e[a[0]]) || 0); d[a[0]] = Math.max(-50, Math.min(50, v)); });
+  d.rot = [0, 90, 180, 270].indexOf(Number(e.rot)) !== -1 ? Number(e.rot) : 0;
+  d.flip = !!e.flip;
+  return d;
+}
+function pfEditOps(ed) {
+  const fx = PF_FX.find(function (f) { return f.id === ed.fx; }) || PF_FX[0];
+  const ops = fx.ops.slice();
+  if (ed.b) ops.push(["brightness", 1 + ed.b / 100]);
+  if (ed.c) ops.push(["contrast", 1 + ed.c / 100]);
+  if (ed.s) ops.push(["saturate", 1 + ed.s / 100]);
+  return ops;
+}
+function pfEditTints(ed) {
+  const fx = PF_FX.find(function (f) { return f.id === ed.fx; }) || PF_FX[0];
+  const t = fx.tint ? [fx.tint] : [];
+  if (ed.w > 0) t.push([255, 150, 60, ed.w / 100 * 0.55]);
+  else if (ed.w < 0) t.push([70, 140, 255, -ed.w / 100 * 0.55]);
+  return t;
+}
+function pfOpsCss(ops) {
+  return ops.map(function (o) { return o[0] === "hue" ? "hue-rotate(" + o[1] + "deg)" : o[0] + "(" + o[1] + ")"; }).join(" ") || "none";
+}
+function pfTintCss(tints) {
+  return tints.map(function (t) { const c = "rgba(" + t.join(",") + ")"; return "linear-gradient(" + c + "," + c + ")"; }).join(",") || "none";
+}
+/** Semua operasi warna digabung jadi satu matriks 3x4 (rumus filter CSS). */
+function pfOpsMatrix(ops) {
+  let M = [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]];
+  function mul(A) {
+    const R = [];
+    for (let i = 0; i < 3; i++) {
+      R[i] = [];
+      for (let j = 0; j < 4; j++) R[i][j] = A[i][0] * M[0][j] + A[i][1] * M[1][j] + A[i][2] * M[2][j] + (j === 3 ? A[i][3] : 0);
+    }
+    M = R;
+  }
+  ops.forEach(function (o) {
+    const v = o[1];
+    if (o[0] === "brightness") mul([[v, 0, 0, 0], [0, v, 0, 0], [0, 0, v, 0]]);
+    else if (o[0] === "contrast") { const t = 0.5 - 0.5 * v; mul([[v, 0, 0, t], [0, v, 0, t], [0, 0, v, t]]); }
+    else if (o[0] === "saturate") mul([[.213 + .787 * v, .715 - .715 * v, .072 - .072 * v, 0], [.213 - .213 * v, .715 + .285 * v, .072 - .072 * v, 0], [.213 - .213 * v, .715 - .715 * v, .072 + .928 * v, 0]]);
+    else if (o[0] === "grayscale") { const a = 1 - v; mul([[.2126 + .7874 * a, .7152 - .7152 * a, .0722 - .0722 * a, 0], [.2126 - .2126 * a, .7152 + .2848 * a, .0722 - .0722 * a, 0], [.2126 - .2126 * a, .7152 - .7152 * a, .0722 + .9278 * a, 0]]); }
+    else if (o[0] === "sepia") { const a = 1 - v; mul([[.393 + .607 * a, .769 - .769 * a, .189 - .189 * a, 0], [.349 - .349 * a, .686 + .314 * a, .168 - .168 * a, 0], [.272 - .272 * a, .534 - .534 * a, .131 + .869 * a, 0]]); }
+    else if (o[0] === "hue") {
+      const r = v * Math.PI / 180, c = Math.cos(r), sn = Math.sin(r);
+      mul([[.213 + c * .787 - sn * .213, .715 - c * .715 - sn * .715, .072 - c * .072 + sn * .928, 0],
+           [.213 - c * .213 + sn * .143, .715 + c * .285 + sn * .140, .072 - c * .072 - sn * .283, 0],
+           [.213 - c * .213 - sn * .787, .715 - c * .715 + sn * .715, .072 + c * .928 + sn * .072, 0]]);
+    }
+  });
+  return M;
+}
+/** Terapkan edit warna ke kanvas yang sudah berisi foto. */
+function pfApplyEdit(c2, size, ed) {
+  const ops = pfEditOps(ed);
+  if (ops.length) {
+    const M = pfOpsMatrix(ops), im = c2.getImageData(0, 0, size, size), d = im.data;
+    const a = M[0][0], b = M[0][1], c = M[0][2], e = M[0][3] * 255;
+    const f = M[1][0], g = M[1][1], h = M[1][2], k = M[1][3] * 255;
+    const l = M[2][0], m = M[2][1], n = M[2][2], o = M[2][3] * 255;
+    for (let i = 0; i < d.length; i += 4) {
+      const r = d[i], gg = d[i + 1], bb = d[i + 2];
+      d[i] = a * r + b * gg + c * bb + e;       // Uint8ClampedArray: otomatis dibatasi 0-255
+      d[i + 1] = f * r + g * gg + h * bb + k;
+      d[i + 2] = l * r + m * gg + n * bb + o;
+    }
+    c2.putImageData(im, 0, 0);
+  }
+  pfEditTints(ed).forEach(function (t) {
+    c2.save();
+    c2.globalCompositeOperation = "soft-light";
+    c2.fillStyle = "rgba(" + t.join(",") + ")";
+    c2.fillRect(0, 0, size, size);
+    c2.restore();
+  });
+}
+
+
+/* ---------- 3. Layar pangkas + edit ---------- */
 function pfOpenCrop(initial) {
   const page = pfEl("div", "v20-modal pf-crop");
   const top = pfEl("header", "pf-crop-top");
@@ -416,6 +518,8 @@ function pfOpenCrop(initial) {
   const canvas = document.createElement("canvas");
   canvas.className = "pf-canvas";
   stage.appendChild(canvas);
+  const tintEl = pfEl("div", "pf-tint"); // rona filter (pratinjau)
+  stage.appendChild(tintEl);
   stage.appendChild(pfEl("div", "pf-mask"));
   const grid = pfEl("div", "pf-grid");
   for (let i = 0; i < 4; i++) grid.appendChild(pfEl("i"));
@@ -427,25 +531,45 @@ function pfOpenCrop(initial) {
   main.appendChild(stage);
 
   const side = pfEl("aside", "pf-gallery");
+  const etabs = pfEl("div", "pf-etabs");
+  const panes = {
+    galeri: pfEl("div", "pf-pane pf-pane-galeri"),
+    filter: pfEl("div", "pf-pane pf-pane-filter hidden"),
+    atur: pfEl("div", "pf-pane pf-pane-atur hidden")
+  };
+  [["galeri", "Galeri"], ["filter", "Filter"], ["atur", "Atur"]].forEach(function (t, i) {
+    const b = pfBtn("pf-etab" + (i === 0 ? " on" : ""), t[1]);
+    b.dataset.pane = t[0];
+    b.addEventListener("click", function () { showPane(t[0]); });
+    etabs.appendChild(b);
+  });
+  side.appendChild(etabs);
   const srcBtn = pfBtn("pf-src", "");
   const srcLbl = pfEl("span", "", "Terbaru");
   srcBtn.appendChild(srcLbl);
   srcBtn.appendChild(pfEl("span", "pf-src-caret", "⌄"));
   const srcMenu = pfEl("div", "pf-src-menu hidden");
-  side.appendChild(srcBtn);
-  side.appendChild(srcMenu);
+  panes.galeri.appendChild(srcBtn);
+  panes.galeri.appendChild(srcMenu);
   const thumbs = pfEl("div", "pf-thumbs");
-  side.appendChild(thumbs);
+  panes.galeri.appendChild(thumbs);
+  side.appendChild(panes.galeri);
+  side.appendChild(panes.filter);
+  side.appendChild(panes.atur);
   main.appendChild(side);
   page.appendChild(main);
   document.body.appendChild(page);
 
   /* --- keadaan foto --- */
   const st = { img: null, src: "", zoom: 1, ox: 0, oy: 0, dirty: false };
+  let ed = pfDefaultEdit(); // filter + atur + putar/balik
   const ctx = canvas.getContext("2d");
   function V() { return stage.clientWidth || 200; }
-  function dims() {
-    return st.img ? { w: st.img.naturalWidth || st.img.width, h: st.img.naturalHeight || st.img.height } : { w: 1, h: 1 };
+  function natural() { return { w: st.img.naturalWidth || st.img.width, h: st.img.naturalHeight || st.img.height }; }
+  function dims() { // ukuran setelah diputar
+    if (!st.img) return { w: 1, h: 1 };
+    const n = natural();
+    return ed.rot % 180 ? { w: n.h, h: n.w } : n;
   }
   function scale(Vs) { const d = dims(); return Vs / Math.min(d.w, d.h) * st.zoom; }
   function limits() {
@@ -465,10 +589,12 @@ function pfOpenCrop(initial) {
     c2.imageSmoothingEnabled = true;
     c2.imageSmoothingQuality = "high";
     if (st.img) {
-      const d = dims(), s = scale(Vs) * k;
+      const n = natural(), s = scale(Vs) * k;
       c2.translate(size / 2 + st.ox * k, size / 2 + st.oy * k);
       c2.scale(s, s);
-      c2.drawImage(st.img, -d.w / 2, -d.h / 2);
+      if (ed.flip) c2.scale(-1, 1);
+      if (ed.rot) c2.rotate(ed.rot * Math.PI / 180);
+      c2.drawImage(st.img, -n.w / 2, -n.h / 2);
     }
     c2.restore();
   }
@@ -483,6 +609,8 @@ function pfOpenCrop(initial) {
     const img = new Image();
     img.onload = function () {
       st.img = img; st.src = src; st.zoom = 1; st.ox = 0; st.oy = 0; st.dirty = !!fresh;
+      ed = crop && crop.ed ? pfCleanEdit(crop.ed) : pfDefaultEdit();
+      applyPreview();
       if (crop) {
         st.zoom = Math.max(1, Math.min(5, Number(crop.z) || 1));
         st.ox = (Number(crop.fx) || 0) * V();
@@ -491,6 +619,7 @@ function pfOpenCrop(initial) {
       }
       draw();
       markSelected();
+      if (pane !== "galeri") showPane(pane);
     };
     img.onerror = function () { v20Toast("Foto tidak bisa dibuka."); };
     img.src = src;
@@ -663,6 +792,91 @@ function pfOpenCrop(initial) {
   });
   renderThumbs();
 
+  /* --- tab Galeri / Filter / Atur --- */
+  let pane = "galeri";
+  function showPane(name) {
+    pane = name;
+    Object.keys(panes).forEach(function (k) { panes[k].classList.toggle("hidden", k !== name); });
+    etabs.querySelectorAll(".pf-etab").forEach(function (b) { b.classList.toggle("on", b.dataset.pane === name); });
+    srcMenu.classList.add("hidden");
+    if (name === "filter") renderFx();
+    if (name === "atur") renderAtur();
+  }
+  function applyPreview() {
+    canvas.style.filter = pfOpsCss(pfEditOps(ed));
+    tintEl.style.background = pfTintCss(pfEditTints(ed));
+  }
+  function needPhoto(box) {
+    box.appendChild(pfEl("p", "pf-thumbs-empty", "Pilih foto dulu di tab Galeri."));
+  }
+  function renderFx() {
+    const box = panes.filter;
+    box.innerHTML = "";
+    if (!st.img) { needPhoto(box); return; }
+    const snapC = document.createElement("canvas");
+    snapC.width = snapC.height = 120;
+    drawTo(snapC.getContext("2d"), 120);
+    const snap = snapC.toDataURL("image/jpeg", 0.82);
+    const grid = pfEl("div", "pf-fx-grid");
+    PF_FX.forEach(function (f) {
+      const b = pfBtn("pf-fx" + (ed.fx === f.id ? " on" : ""), "", f.name);
+      const pv = pfEl("span", "pf-fx-pv");
+      const im = pfEl("span", "pf-fx-img");
+      im.style.backgroundImage = "url(" + snap + ")";
+      im.style.filter = pfOpsCss(f.ops);
+      pv.appendChild(im);
+      if (f.tint) { const t = pfEl("span", "pf-fx-tint"); t.style.background = "rgba(" + f.tint.join(",") + ")"; pv.appendChild(t); }
+      b.appendChild(pv);
+      b.appendChild(pfEl("span", "pf-fx-name", f.name));
+      b.addEventListener("click", function () {
+        ed.fx = f.id; st.dirty = true; applyPreview();
+        grid.querySelectorAll(".pf-fx").forEach(function (x) { x.classList.toggle("on", x === b); });
+      });
+      grid.appendChild(b);
+    });
+    box.appendChild(grid);
+  }
+  function fmt(v) { return (v > 0 ? "+" : "") + v; }
+  function renderAtur() {
+    const box = panes.atur;
+    box.innerHTML = "";
+    if (!st.img) { needPhoto(box); return; }
+    PF_ADJ.forEach(function (a) {
+      const row = pfEl("div", "pf-adj");
+      const head = pfEl("div", "pf-adj-head");
+      head.appendChild(pfEl("span", "pf-adj-name", a[1]));
+      const val = pfEl("span", "pf-adj-val", fmt(ed[a[0]]));
+      head.appendChild(val);
+      row.appendChild(head);
+      const r = document.createElement("input");
+      r.type = "range"; r.min = "-50"; r.max = "50"; r.step = "1"; r.value = String(ed[a[0]]);
+      r.className = "pf-range" + (a[0] === "w" ? " warm" : "");
+      r.setAttribute("aria-label", a[1]);
+      function paint() { r.style.setProperty("--p", ((Number(r.value) + 50) / 100 * 100) + "%"); }
+      r.addEventListener("input", function () {
+        ed[a[0]] = Number(r.value); val.textContent = fmt(ed[a[0]]); paint();
+        st.dirty = true; applyPreview();
+      });
+      r.addEventListener("dblclick", function () { r.value = "0"; r.dispatchEvent(new Event("input")); });
+      paint();
+      row.appendChild(r);
+      box.appendChild(row);
+    });
+    const tools = pfEl("div", "pf-tools");
+    const rot = pfBtn("pf-tool", "⟳ Putar 90°");
+    rot.addEventListener("click", function () {
+      ed.rot = (ed.rot + 90) % 360;
+      const ox = st.ox; st.ox = -st.oy; st.oy = ox; // posisi ikut berputar
+      st.dirty = true; clampNow(); draw();
+    });
+    const flip = pfBtn("pf-tool", "⇋ Balik");
+    flip.addEventListener("click", function () { ed.flip = !ed.flip; st.ox = -st.ox; st.dirty = true; draw(); });
+    const reset = pfBtn("pf-tool ghost", "↺ Atur ulang");
+    reset.addEventListener("click", function () { ed = pfDefaultEdit(); st.dirty = true; clampNow(); applyPreview(); draw(); renderAtur(); });
+    tools.appendChild(rot); tools.appendChild(flip); tools.appendChild(reset);
+    box.appendChild(tools);
+  }
+
   /* --- foto awal --- */
   if (initial && initial.url) {
     setImage(initial.url, !!initial.fresh);
@@ -686,7 +900,9 @@ function pfOpenCrop(initial) {
     [PF_OUT, 384, 256].some(function (size) {
       const out = document.createElement("canvas");
       out.width = size; out.height = size;
-      drawTo(out.getContext("2d"), size);
+      const octx = out.getContext("2d");
+      drawTo(octx, size);
+      pfApplyEdit(octx, size, ed);
       return [0.9, 0.84, 0.78, 0.7].some(function (q) {
         try { url = out.toDataURL("image/jpeg", q); } catch (err) { url = ""; return true; }
         return url.length <= PF_AVATAR_MAX;
@@ -696,7 +912,7 @@ function pfOpenCrop(initial) {
     playerAccount.avatar = url;
     pfSaveAll("Foto profil diperbarui.");
     const keepSrc = st.src && st.src !== url && (st.src.indexOf("data:image/") === 0 || st.src.indexOf("assets/") === 0) && st.src.length < 900000;
-    pfSaveSrc(keepSrc ? { src: st.src, z: st.zoom, fx: st.ox / V(), fy: st.oy / V(), sig: pfAvatarSig(url) } : null);
+    pfSaveSrc(keepSrc ? { src: st.src, z: st.zoom, fx: st.ox / V(), fy: st.oy / V(), sig: pfAvatarSig(url), ed: ed } : null);
     close();
     pfRefreshPage();
     const ks = document.getElementById("kamar-screen");
