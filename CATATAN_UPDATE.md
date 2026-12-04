@@ -1,5 +1,17 @@
 # Catatan Update Accurant Arena
 
+## v21 (4 Des 2026)
+
+| Bagian | Sekarang |
+|---|---|
+| Edit Profil | Mengikuti video rekaman: halaman sendiri dengan foto bulat + lambang pangkat, tautan "Edit foto atau bingkai", kotak Nama & Motto (label di dalam kotak), baris Bingkai foto & Pangkat. Semua langsung tersimpan. |
+| Menu foto | Naik dari bawah. Tab Foto: Pilih dari galeri, Ambil foto, Hapus foto saat ini. Tab Bingkai: 5 warna bingkai. |
+| Pangkas foto | Layar hitam dengan ✕ dan ✓ biru. Foto di dalam lingkaran (luar lingkaran digelapkan), grid 3x3 muncul saat digeser/dicubit, ketuk dua kali untuk zoom. Di samping: "Terbaru ▾" (foto yang pernah dipilih dari HP, maks 12, plus tombol Galeri HP & Kamera) atau "Gambar game". |
+| Pangkat | Diganti jadi 6: Seed, Sprout, Grove, Forest, Ridge, Summit, dengan lambang dari Alex (`assets/v20/pangkat/`). 5 level per pangkat (Seed Lv 1-5 ... Summit Lv 26+). |
+| Latar baru | Berlatih "Siapa lawanmu?" (`latihan-tanya.jpg`), Berpetualang (`petualang.jpg`), arena Berlatih acak `arena-latih-1.jpg` / `arena-latih-2.jpg`. Semua dipertajam 4x. |
+| Tutorial | Tahap 1: sasaran = 3 boneka di gambar (`tut-boneka3.jpg`). Tahap 2: sasaran = 5 boneka terdepan (`tut-boneka5.jpg`, dicerminkan supaya boneka di sisi musuh). Tahap 3-4: gambar arena latihan 1 dan 2. Saat memilih sasaran, panel skill diperkecil supaya boneka tidak tertutup. |
+| Perbaikan | Kartu "Sabar, guild-mu belum ada" sekarang di tengah (dulu bergeser ke kanan). |
+
 ## v20.1 (4 Des 2026)
 
 | Bagian | Sekarang |

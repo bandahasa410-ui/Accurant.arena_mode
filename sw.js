@@ -5,7 +5,7 @@
    - Strategi: ambil dari internet dulu (update langsung terlihat), kalau gagal
      pakai salinan di cache.
    - NAIKKAN CACHE_VERSION setiap rilis supaya cache lama dibersihkan. */
-const CACHE_VERSION = "v11";
+const CACHE_VERSION = "v12";
 const CACHE_NAME = "accurant-arena-" + CACHE_VERSION;
 
 const CORE_FILES = [
@@ -25,6 +25,7 @@ const CORE_FILES = [
   "css/baca.css",
   "css/v19.css",
   "css/v20.css",
+  "css/profil.css",
   "assets/museum/museum-gedung.jpg",
   "assets/v20/kamar.jpg",
   "assets/v20/kastil.jpg",
@@ -39,6 +40,18 @@ const CORE_FILES = [
   "assets/v20/tongkat-4.jpg",
   "assets/v20/tongkat-5.jpg",
   "assets/v20/tongkat-6.jpg",
+  "assets/v20/latihan-tanya.jpg",
+  "assets/v20/tut-boneka3.jpg",
+  "assets/v20/tut-boneka5.jpg",
+  "assets/v20/petualang.jpg",
+  "assets/v20/arena-latih-1.jpg",
+  "assets/v20/arena-latih-2.jpg",
+  "assets/v20/pangkat/seed.webp",
+  "assets/v20/pangkat/sprout.webp",
+  "assets/v20/pangkat/grove.webp",
+  "assets/v20/pangkat/forest.webp",
+  "assets/v20/pangkat/ridge.webp",
+  "assets/v20/pangkat/summit.webp",
   "css/arena-menu.css",
   "css/arena-polish.css",
   "css/arena-ui.css",
@@ -91,6 +104,7 @@ const CORE_FILES = [
   "js/v17.js",
   "js/v20.js",
   "js/tutorial.js",
+  "js/profil.js",
 ];
 
 self.addEventListener("install", function (event) {

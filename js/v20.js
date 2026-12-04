@@ -22,7 +22,7 @@
    9. Berlatih: lawan Junior/Senior, 1-2 karakter, Easy/Normal/Hard.
    Tutorial ada di js/tutorial.js.
 
-   Pangkat (sementara mengikuti level akun, 3 level per pangkat): lihat V20_RANKS.
+   Pangkat (sementara mengikuti level akun, 5 level per pangkat): lihat V20_RANKS.
    ============================================ */
 
 /* ---------- 0. Alat bantu ---------- */
@@ -211,26 +211,35 @@ function v20PermitTotal() {
 }
 
 
-/* ---------- 2. Pangkat (sementara mengikuti level akun) ---------- */
+/* ---------- 2. Pangkat (sementara mengikuti level akun) ----------
+   6 pangkat dari Alex (4 Des 2026), lambangnya di assets/v20/pangkat/. */
 const V20_RANKS = [
-  { name: "Seed", law: "Hukum Bumi" }, { name: "Sprout", law: "Hukum Bumi" }, { name: "Grove", law: "Hukum Bumi" },
-  { name: "Forest", law: "Hukum Bumi" }, { name: "Ridge", law: "Hukum Bumi" }, { name: "Summit", law: "Hukum Bumi" },
-  { name: "Gale", law: "Hukum Langit" }, { name: "Thunder", law: "Hukum Langit" }, { name: "Tempest", law: "Hukum Langit" },
-  { name: "Aurora", law: "Hukum Langit" }, { name: "Zenith", law: "Hukum Langit" },
-  { name: "Crescent", law: "Hukum Bintang" }, { name: "Equinox", law: "Hukum Bintang" },
-  { name: "Eclipse", law: "Hukum Bintang" }, { name: "Nova", law: "Hukum Bintang" },
-  { name: "Nebula", law: "Hukum Semesta" }, { name: "Galaxy", law: "Hukum Semesta" }, { name: "Cosmos", law: "Hukum Semesta" }
+  { key: "seed",   name: "Seed",   rgb: "196, 214, 150" },
+  { key: "sprout", name: "Sprout", rgb: "140, 230, 120" },
+  { key: "grove",  name: "Grove",  rgb: "120, 220, 140" },
+  { key: "forest", name: "Forest", rgb: "176, 200, 120" },
+  { key: "ridge",  name: "Ridge",  rgb: "255, 150, 90" },
+  { key: "summit", name: "Summit", rgb: "190, 228, 255" }
 ];
-const V20_LEVELS_PER_RANK = 3;
-const V20_LAW_RGB = { "Hukum Bumi": "164, 196, 110", "Hukum Langit": "120, 200, 255", "Hukum Bintang": "240, 200, 110", "Hukum Semesta": "190, 140, 255" };
+const V20_LEVELS_PER_RANK = 5; // Seed Lv 1-5, Sprout 6-10, ..., Summit Lv 26 ke atas
 
 function v20RankIndex(level) {
   return Math.max(0, Math.min(V20_RANKS.length - 1, Math.floor((level - 1) / V20_LEVELS_PER_RANK)));
 }
 function v20Rank(level) { return V20_RANKS[v20RankIndex(level)]; }
+function v20RankImg(r) { return "assets/v20/pangkat/" + r.key + ".webp"; }
+function v20RankLevel(i) { return i * V20_LEVELS_PER_RANK + 1; } // level awal pangkat ke-i
 function v20NextRankLevel(level) {
   const i = v20RankIndex(level);
-  return i >= V20_RANKS.length - 1 ? null : (i + 1) * V20_LEVELS_PER_RANK + 1;
+  return i >= V20_RANKS.length - 1 ? null : v20RankLevel(i + 1);
+}
+function v20RankEmblem(r, cls) {
+  const img = new Image();
+  img.src = v20RankImg(r);
+  img.alt = "";
+  img.className = "v20-rank-emblem " + (cls || "");
+  img.decoding = "async";
+  return img;
 }
 
 playerTitle = function (level) { // v16.js: tulisan kecil di atas nama (beranda)
@@ -302,14 +311,13 @@ function v20AvatarNode(cls) {
 }
 
 function v20RankBadge(level, cls) {
-  const r = v20Rank(level);
+  const i = v20RankIndex(level), r = V20_RANKS[i];
   const b = v20El("span", "v20-rank " + (cls || ""));
-  b.style.setProperty("--rk", V20_LAW_RGB[r.law] || "232, 200, 116");
-  const sig = v20El("span", "v20-rank-sigil", r.name.charAt(0));
-  b.appendChild(sig);
+  b.style.setProperty("--rk", r.rgb);
+  b.appendChild(v20RankEmblem(r, "v20-rank-sigil"));
   const txt = v20El("span", "v20-rank-text");
   txt.appendChild(v20El("span", "v20-rank-name", r.name));
-  txt.appendChild(v20El("span", "v20-rank-law", r.law));
+  txt.appendChild(v20El("span", "v20-rank-law", "Pangkat " + (i + 1) + " dari " + V20_RANKS.length));
   b.appendChild(txt);
   return b;
 }
@@ -400,307 +408,7 @@ function renderKamar(screen) {
 }
 
 
-/* ---------- 4b. Edit Profil (pangkas foto) ---------- */
-const V20_CROP_OUT = 512;        // ukuran foto profil yang disimpan (px), tajam di layar HP
-const V20_AVATAR_MAX = 350000;   // batas panjang data foto (karakter); storage.js menerima s.d. 400000
-const V20_SRC_MAX_SIDE = 1280;   // foto asli disimpan terpisah (maks 1280 px) supaya bisa dipangkas ulang tanpa rabun
-const V20_AVATAR_SRC_KEY = SAVE_KEY + "_foto_asli"; // storage.js
-
-function v20AvatarSig(url) { return url ? url.length + ":" + url.slice(-24) : ""; }
-function v20LoadAvatarSrc() {
-  try {
-    const o = JSON.parse(localStorage.getItem(V20_AVATAR_SRC_KEY) || "null");
-    if (o && typeof o.src === "string" && o.src.indexOf("data:image/") === 0 && o.sig === v20AvatarSig(playerAccount.avatar)) return o;
-  } catch (e) { /* abaikan */ }
-  return null;
-}
-function v20SaveAvatarSrc(o) {
-  try {
-    if (o) localStorage.setItem(V20_AVATAR_SRC_KEY, JSON.stringify(o));
-    else localStorage.removeItem(V20_AVATAR_SRC_KEY);
-  } catch (e) {
-    try { localStorage.removeItem(V20_AVATAR_SRC_KEY); } catch (e2) { /* abaikan */ }
-  }
-}
-
-function openProfileEditor() {
-  v20CloseOverlays();
-  const modal = v20El("div", "v20-modal km-editor-wrap");
-  const box = v20El("div", "km-editor");
-  modal.appendChild(box);
-
-  const headRow = v20El("div", "km-ed-head");
-  headRow.appendChild(v20El("h3", "km-ed-title", "Edit Profil"));
-  const x = v20El("button", "km-ed-x", "✕");
-  x.type = "button";
-  x.setAttribute("aria-label", "Tutup");
-  headRow.appendChild(x);
-  box.appendChild(headRow);
-
-  const body = v20El("div", "km-ed-body");
-  box.appendChild(body);
-
-  /* --- kolom foto --- */
-  const colPhoto = v20El("div", "km-ed-photo");
-  const view = v20El("div", "km-crop");
-  const canvas = document.createElement("canvas");
-  canvas.className = "km-crop-canvas";
-  view.appendChild(canvas);
-  const empty = v20El("div", "km-crop-empty", "👤");
-  view.appendChild(empty);
-  view.appendChild(v20El("div", "km-crop-mask"));
-  colPhoto.appendChild(view);
-  const hint = v20El("p", "km-crop-hint", "Geser foto untuk memangkas. Cubit atau pakai bar untuk zoom.");
-  colPhoto.appendChild(hint);
-
-  const zoomRow = v20El("label", "km-zoom");
-  zoomRow.appendChild(v20El("span", "", "Zoom"));
-  const zoom = document.createElement("input");
-  zoom.type = "range"; zoom.min = "1"; zoom.max = "4"; zoom.step = "0.01"; zoom.value = "1";
-  zoomRow.appendChild(zoom);
-  colPhoto.appendChild(zoomRow);
-
-  const tools = v20El("div", "km-tools");
-  const btnPick = v20El("button", "km-tool", "🖼 Ganti foto");
-  const btnRot = v20El("button", "km-tool", "⟳ Putar");
-  const btnDel = v20El("button", "km-tool km-tool-del", "🗑 Hapus");
-  [btnPick, btnRot, btnDel].forEach(function (b) { b.type = "button"; tools.appendChild(b); });
-  colPhoto.appendChild(tools);
-  const file = document.createElement("input");
-  file.type = "file"; file.accept = "image/*"; file.className = "hidden-file";
-  colPhoto.appendChild(file);
-  body.appendChild(colPhoto);
-
-  /* --- kolom data --- */
-  const colInfo = v20El("div", "km-ed-info");
-  function field(label, input) {
-    const f = v20El("label", "km-field");
-    f.appendChild(v20El("span", "km-field-lbl", label));
-    f.appendChild(input);
-    colInfo.appendChild(f);
-    return f;
-  }
-  const nameIn = document.createElement("input");
-  nameIn.type = "text"; nameIn.maxLength = 16; nameIn.value = playerAccount.name; nameIn.autocomplete = "off";
-  field("Nama", nameIn);
-  const mottoIn = document.createElement("input");
-  mottoIn.type = "text"; mottoIn.maxLength = 40; mottoIn.value = v20State.motto; mottoIn.placeholder = "contoh: Pedangku untuk yang lemah"; mottoIn.autocomplete = "off";
-  field("Motto", mottoIn);
-
-  let frame = v20State.frame;
-  const frames = v20El("div", "km-frames");
-  Object.keys(V20_FRAMES).forEach(function (k) {
-    const sw = v20El("button", "km-frame" + (k === frame ? " active" : ""));
-    sw.type = "button";
-    sw.title = V20_FRAMES[k].name;
-    sw.style.setProperty("--sw", "conic-gradient(from 0deg, " + V20_FRAMES[k].c + ")");
-    sw.appendChild(v20El("span", "km-frame-name", V20_FRAMES[k].name));
-    sw.addEventListener("click", function () {
-      frame = k;
-      frames.querySelectorAll(".km-frame").forEach(function (b) { b.classList.toggle("active", b === sw); });
-      view.style.setProperty("--crop-frame", "conic-gradient(from 0deg, " + V20_FRAMES[k].c + ")");
-    });
-    frames.appendChild(sw);
-  });
-  const fr = v20El("div", "km-field");
-  fr.appendChild(v20El("span", "km-field-lbl", "Bingkai foto"));
-  fr.appendChild(frames);
-  colInfo.appendChild(fr);
-
-  const rankRow = v20El("div", "km-field");
-  rankRow.appendChild(v20El("span", "km-field-lbl", "Pangkat"));
-  rankRow.appendChild(v20RankBadge(playerAccount.level, "km-rank-sm"));
-  colInfo.appendChild(rankRow);
-  body.appendChild(colInfo);
-
-  const foot = v20El("div", "km-ed-foot");
-  const cancel = v20El("button", "km-btn", "Batal");
-  const save = v20El("button", "km-btn km-btn-primary", "Simpan");
-  cancel.type = "button"; save.type = "button";
-  foot.appendChild(cancel);
-  foot.appendChild(save);
-  box.appendChild(foot);
-  document.body.appendChild(modal);
-  view.style.setProperty("--crop-frame", "conic-gradient(from 0deg, " + V20_FRAMES[frame].c + ")");
-
-  /* --- logika pangkas --- */
-  const st = { img: null, srcUrl: "", zoom: 1, ox: 0, oy: 0, rot: 0, dirty: false, removed: false };
-  const ctx = canvas.getContext("2d");
-
-  function viewSize() { return view.clientWidth || 150; }
-  function rotDims() {
-    if (!st.img) return { w: 1, h: 1 };
-    const w = st.img.naturalWidth || st.img.width, h = st.img.naturalHeight || st.img.height;
-    return (st.rot % 180) ? { w: h, h: w } : { w: w, h: h };
-  }
-  function baseScale(V) { const d = rotDims(); return V / Math.min(d.w, d.h); }
-  function clamp() {
-    const V = viewSize(), d = rotDims(), s = baseScale(V) * st.zoom;
-    const mx = Math.max(0, (d.w * s - V) / 2), my = Math.max(0, (d.h * s - V) / 2);
-    st.ox = Math.max(-mx, Math.min(mx, st.ox));
-    st.oy = Math.max(-my, Math.min(my, st.oy));
-  }
-  function drawTo(c2, size) {
-    const V = viewSize(), k = size / V;
-    c2.save();
-    c2.fillStyle = "#0c1222";
-    c2.fillRect(0, 0, size, size);
-    c2.imageSmoothingEnabled = true;
-    c2.imageSmoothingQuality = "high";
-    if (st.img) {
-      const w = st.img.naturalWidth || st.img.width, h = st.img.naturalHeight || st.img.height;
-      c2.translate(size / 2 + st.ox * k, size / 2 + st.oy * k);
-      c2.rotate(st.rot * Math.PI / 180);
-      const s = baseScale(V) * st.zoom * k;
-      c2.scale(s, s);
-      c2.drawImage(st.img, -w / 2, -h / 2);
-    }
-    c2.restore();
-  }
-  function draw() {
-    const V = viewSize(), dpr = Math.min(3, window.devicePixelRatio || 1);
-    canvas.width = Math.round(V * dpr); canvas.height = Math.round(V * dpr);
-    drawTo(ctx, canvas.width);
-    empty.style.display = st.img ? "none" : "flex";
-    zoom.disabled = !st.img; btnRot.disabled = !st.img; btnDel.disabled = !st.img;
-  }
-  function setImage(img, fresh) {
-    st.img = img; st.zoom = 1; st.ox = 0; st.oy = 0; st.rot = 0;
-    zoom.value = "1";
-    if (fresh) { st.dirty = true; st.removed = false; st.srcUrl = ""; }
-    draw();
-  }
-  const savedSrc = playerAccount.avatar ? v20LoadAvatarSrc() : null;
-  if (savedSrc) {
-    // Pakai foto asli yang disimpan + posisi pangkas terakhir, supaya zoom ulang tetap tajam.
-    const orig = new Image();
-    orig.onload = function () {
-      setImage(orig, false);
-      st.srcUrl = savedSrc.src;
-      st.zoom = Math.max(1, Math.min(4, Number(savedSrc.z) || 1));
-      st.rot = [0, 90, 180, 270].indexOf(savedSrc.rot) >= 0 ? savedSrc.rot : 0;
-      st.ox = (Number(savedSrc.fx) || 0) * viewSize();
-      st.oy = (Number(savedSrc.fy) || 0) * viewSize();
-      zoom.value = String(st.zoom);
-      clamp(); draw();
-    };
-    orig.src = savedSrc.src;
-  } else if (playerAccount.avatar) {
-    const cur = new Image();
-    cur.onload = function () { setImage(cur, false); };
-    cur.src = playerAccount.avatar;
-  }
-  draw();
-
-  zoom.addEventListener("input", function () {
-    st.zoom = Number(zoom.value); st.dirty = true; clamp(); draw();
-  });
-  btnRot.addEventListener("click", function () {
-    st.rot = (st.rot + 90) % 360; st.dirty = true; clamp(); draw();
-  });
-  btnDel.addEventListener("click", function () {
-    st.img = null; st.removed = true; st.dirty = false; draw();
-  });
-  btnPick.addEventListener("click", function () { file.click(); });
-  file.addEventListener("change", function () {
-    const f = file.files && file.files[0];
-    if (!f) return;
-    const reader = new FileReader();
-    reader.onload = function () {
-      const raw = new Image();
-      raw.onload = function () {
-        // Foto besar dari kamera dikecilkan dulu (maks 1280 px) supaya ringan tapi tetap tajam.
-        const w = raw.width, h = raw.height, k = Math.min(1, V20_SRC_MAX_SIDE / Math.max(w, h));
-        const c = document.createElement("canvas");
-        c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
-        const cx = c.getContext("2d");
-        cx.imageSmoothingQuality = "high";
-        cx.drawImage(raw, 0, 0, c.width, c.height);
-        let url = "";
-        try { url = c.toDataURL("image/jpeg", 0.88); } catch (err) { url = ""; }
-        if (!url) { setImage(raw, true); return; }
-        const small = new Image();
-        small.onload = function () { setImage(small, true); st.srcUrl = url; };
-        small.src = url;
-      };
-      raw.src = reader.result;
-      file.value = "";
-    };
-    reader.readAsDataURL(f);
-  });
-
-  // Geser (1 jari) dan cubit (2 jari)
-  const pts = {};
-  let pinch = null;
-  view.addEventListener("pointerdown", function (e) {
-    if (!st.img) return;
-    view.setPointerCapture(e.pointerId);
-    pts[e.pointerId] = { x: e.clientX, y: e.clientY };
-    const ids = Object.keys(pts);
-    if (ids.length === 2) {
-      const a = pts[ids[0]], b = pts[ids[1]];
-      pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: st.zoom };
-    }
-  });
-  view.addEventListener("pointermove", function (e) {
-    const p = pts[e.pointerId];
-    if (!p || !st.img) return;
-    const ids = Object.keys(pts);
-    if (ids.length >= 2 && pinch) {
-      p.x = e.clientX; p.y = e.clientY;
-      const a = pts[ids[0]], b = pts[ids[1]];
-      const d = Math.hypot(a.x - b.x, a.y - b.y);
-      st.zoom = Math.max(1, Math.min(4, pinch.z * d / Math.max(1, pinch.d)));
-      zoom.value = String(st.zoom);
-    } else {
-      st.ox += e.clientX - p.x; st.oy += e.clientY - p.y;
-      p.x = e.clientX; p.y = e.clientY;
-    }
-    st.dirty = true; clamp(); draw();
-  });
-  function up(e) { delete pts[e.pointerId]; if (Object.keys(pts).length < 2) pinch = null; }
-  view.addEventListener("pointerup", up);
-  view.addEventListener("pointercancel", up);
-
-  function close() { modal.remove(); }
-  x.addEventListener("click", close);
-  cancel.addEventListener("click", close);
-  modal.addEventListener("click", function (e) { if (e.target === modal) close(); });
-  save.addEventListener("click", function () {
-    playerAccount.name = cleanPlayerName(nameIn.value); // account.js
-    v20State.motto = mottoIn.value.trim().slice(0, 40);
-    v20State.frame = frame;
-    let srcToKeep;
-    if (st.removed && !st.img) {
-      playerAccount.avatar = "";
-      srcToKeep = null;
-    } else if (st.img && st.dirty) {
-      let url = "";
-      [V20_CROP_OUT, 384, 256].some(function (size) {
-        const out = document.createElement("canvas");
-        out.width = size; out.height = size;
-        drawTo(out.getContext("2d"), size);
-        return [0.9, 0.84, 0.78, 0.7].some(function (q) {
-          try { url = out.toDataURL("image/jpeg", q); } catch (err) { url = ""; return true; }
-          return url.length <= V20_AVATAR_MAX;
-        }) && url.length <= V20_AVATAR_MAX;
-      });
-      if (url && url.length <= V20_AVATAR_MAX) {
-        playerAccount.avatar = url;
-        const V = viewSize();
-        srcToKeep = st.srcUrl ? { src: st.srcUrl, z: st.zoom, rot: st.rot, fx: st.ox / V, fy: st.oy / V, sig: v20AvatarSig(url) } : null;
-      }
-    }
-    v20ApplyFrame();
-    if (typeof saveGame === "function") saveGame();
-    if (srcToKeep !== undefined) v20SaveAvatarSrc(srcToKeep);
-    updateAccountBar();
-    close();
-    const ks = document.getElementById("kamar-screen");
-    if (ks && !ks.classList.contains("hidden")) renderKamar(ks);
-    v20Toast("Profil disimpan.");
-  });
-}
+/* ---------- 4b. Edit Profil: lihat js/profil.js (openProfileEditor) ---------- */
 
 
 /* ---------- 5. Surat Izin ---------- */
@@ -927,11 +635,12 @@ function askPermit(dest) {
 
 /* ---------- 7. Berpetualang ---------- */
 const V20_CASTLE = { src: "assets/v20/kastil.jpg", ratio: 1600 / 893 };
+const V20_VILLAGE = { src: "assets/v20/petualang.jpg", ratio: 2048 / 1144 };
 
 function goToPetualang() {
   const s = v20Show("petualang-screen");
   s.innerHTML = "";
-  s.appendChild(v20Scene(V20_CASTLE.src, V20_CASTLE.ratio, "pt-scene"));
+  s.appendChild(v20Scene(V20_VILLAGE.src, V20_VILLAGE.ratio, "pt-scene"));
   s.appendChild(v20El("div", "v20-vignette"));
   const top = v20El("div", "v20-topbar");
   top.appendChild(v20Back("Pergi", goToPergi));
@@ -1265,6 +974,7 @@ function startTraining(diffKey) {
   arenaMode = "latihan";
   currentDifficulty = diffKey;
   freeBattleEnemyTeam = foes;
+  document.body.dataset.trainBg = Math.random() < 0.5 ? "arena1" : "arena2"; // gambar arena latihan diacak (css/v20.css bagian 12)
   startBattle(team); // main.js (+ arenaIntro.js)
 }
 

@@ -213,12 +213,8 @@
 .km-name { font-size: 0.9rem; font-weight: bold; color: #fff1cf; letter-spacing: 0.5px; text-shadow: 0 0 8px rgba(232, 200, 116, 0.35), 0 1px 2px #000; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .v20-rank { display: inline-flex; align-items: center; gap: 6px; }
-.v20-rank-sigil {
-  flex: none; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; border-radius: 50%;
-  font-size: 0.68rem; font-weight: bold; color: #fff;
-  background: radial-gradient(circle at 40% 35%, rgba(var(--rk), 0.95), rgba(var(--rk), 0.35) 60%, rgba(0, 0, 0, 0.6));
-  border: 1px solid rgba(var(--rk), 0.9); box-shadow: 0 0 8px rgba(var(--rk), 0.55);
-}
+.v20-rank-emblem { display: block; object-fit: contain; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.7)); }
+.v20-rank-sigil { flex: none; width: 30px; height: 30px; filter: drop-shadow(0 0 6px rgba(var(--rk), 0.45)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.8)); }
 .v20-rank-text { display: flex; flex-direction: column; line-height: 1.1; }
 .v20-rank-name { font-size: 0.7rem; letter-spacing: 1.5px; text-transform: uppercase; color: rgb(var(--rk)); }
 .v20-rank-law { font-size: 0.5rem; letter-spacing: 1px; color: #a9a08a; }
@@ -243,52 +239,7 @@
 }
 .km-edit-btn:active { transform: scale(0.97); }
 
-/* Edit Profil */
-.km-editor {
-  width: min(580px, 96vw); max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); display: flex; flex-direction: column; gap: 8px;
-  padding: 10px 14px 12px; border-radius: 14px; border: 1px solid rgba(232, 200, 116, 0.55);
-  background: linear-gradient(180deg, rgba(16, 20, 36, 0.95), rgba(8, 10, 18, 0.96));
-  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.05); animation: v20-pop 0.25s ease-out;
-}
-.km-ed-head { display: flex; align-items: center; justify-content: space-between; }
-.km-ed-title { margin: 0; font-size: 0.95rem; font-weight: normal; letter-spacing: 3px; color: #fff2cc; }
-.km-ed-x { width: 28px; height: 28px; border-radius: 50%; border: 1px solid rgba(201, 162, 75, 0.5); background: rgba(14, 19, 34, 0.9); color: #e9dcb8; cursor: pointer; }
-.km-ed-body { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; min-height: 0; overflow-y: auto; }
-.km-ed-photo { display: flex; flex-direction: column; align-items: center; gap: 5px; }
-.km-crop {
-  --crop-frame: var(--v20-frame);
-  position: relative; width: min(150px, 36vh); aspect-ratio: 1; border-radius: 10px; overflow: hidden; touch-action: none; cursor: grab;
-  background: #0c1222; border: 1px solid rgba(201, 162, 75, 0.35);
-}
-.km-crop:active { cursor: grabbing; }
-.km-crop-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.km-crop-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 2.6rem; color: #6c7590; }
-.km-crop-mask { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle, rgba(0, 0, 0, 0) 49%, rgba(3, 5, 10, 0.6) 50%); }
-.km-crop-mask::after {
-  content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--crop-frame);
-  -webkit-mask: radial-gradient(circle, transparent 66%, #000 67.5%, #000 70%, transparent 71.5%); mask: radial-gradient(circle, transparent 66%, #000 67.5%, #000 70%, transparent 71.5%);
-}
-.km-crop-hint { margin: 0; max-width: 170px; font-size: 0.52rem; line-height: 1.3; color: #a9a08a; text-align: center; }
-.km-zoom { display: flex; align-items: center; gap: 6px; width: 100%; font-size: 0.6rem; color: #c9bfa6; }
-.km-zoom input { flex: 1; accent-color: #c9a24b; }
-.km-tools { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; }
-.km-tool { padding: 4px 8px; border-radius: 6px; cursor: pointer; font-family: inherit; font-size: 0.6rem; border: 1px solid rgba(201, 162, 75, 0.4); background: rgba(14, 19, 34, 0.9); color: #e9dcb8; }
-.km-tool:disabled { opacity: 0.4; }
-.km-tool-del { border-color: rgba(214, 90, 90, 0.5); }
-.km-ed-info { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.km-field { display: flex; flex-direction: column; gap: 3px; }
-.km-field-lbl { font-size: 0.56rem; letter-spacing: 1.5px; text-transform: uppercase; color: #c9a24b; }
-.km-field input[type="text"] {
-  width: 100%; box-sizing: border-box; padding: 6px 9px; border-radius: 7px; border: 1px solid rgba(201, 162, 75, 0.4);
-  background: rgba(4, 6, 12, 0.7); color: #fff1cf; font-family: inherit; font-size: 0.8rem; outline: none;
-}
-.km-field input[type="text"]:focus { border-color: #e8c874; }
-.km-frames { display: flex; gap: 6px; flex-wrap: wrap; }
-.km-frame { position: relative; width: 30px; height: 30px; border-radius: 50%; padding: 0; cursor: pointer; border: 2px solid transparent; background: var(--sw); }
-.km-frame::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: #0c1222; }
-.km-frame.active { border-color: #fff; box-shadow: 0 0 10px rgba(255, 255, 255, 0.5); }
-.km-frame-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-.km-ed-foot { display: flex; justify-content: flex-end; gap: 8px; }
+/* Edit Profil: lihat css/profil.css */
 
 
 /* ================= 4. SURAT IZIN ================= */
@@ -425,11 +376,12 @@
 /* ================= 6. BERPETUALANG & GERBANG AKADEMI ================= */
 .pt-scene, .gb-scene { animation: v20-scene-breathe 34s ease-in-out infinite alternate; }
 .pt-card {
-  position: absolute; left: 50%; top: 56%; z-index: 3; transform: translate(-50%, -50%); width: min(440px, 80vw);
+  position: absolute; left: 50%; top: 76%; z-index: 3; transform: translate(-50%, -50%); width: min(440px, 80vw);
   display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 18px; text-align: center; border-radius: 14px;
   background: rgba(8, 10, 18, 0.55); border: 1px solid rgba(232, 200, 116, 0.45); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
-  animation: v20-pop 0.4s ease-out both;
+  animation: pt-pop 0.4s ease-out both;
 }
+@keyframes pt-pop { from { opacity: 0; transform: translate(-50%, -44%) scale(0.97); } to { opacity: 1; transform: translate(-50%, -50%); } }
 .pt-ic { font-size: 1.8rem; }
 .pt-title { margin: 0; font-size: 1.15rem; font-weight: normal; letter-spacing: 1.5px; color: #fff2cc; text-shadow: 0 0 14px rgba(255, 190, 90, 0.5), 0 2px 4px #000; }
 .pt-sub { margin: 0; font-size: 0.66rem; line-height: 1.4; color: #d8cdb2; }
@@ -563,8 +515,8 @@
 
 /* ================= 11. BERLATIH ================= */
 .bt-bg {
-  position: absolute; inset: -30px; background: url("../assets/v20/pelatihan.jpg") center / cover no-repeat;
-  filter: blur(4px) brightness(0.4);
+  position: absolute; inset: -12px; background: url("../assets/v20/latihan-tanya.jpg") center / cover no-repeat;
+  filter: blur(1px) brightness(0.55) saturate(1.05);
 }
 .bt-steps { display: flex; gap: 6px; margin: 0 auto; padding-right: 60px; }
 .bt-step { padding: 2px 9px; border-radius: 999px; font-size: 0.56rem; letter-spacing: 1px; color: #8d93a3; border: 1px solid rgba(141, 147, 163, 0.35); background: rgba(8, 10, 18, 0.6); }
@@ -619,9 +571,13 @@
 
 
 /* ================= 12. LATAR ARENA LATIHAN & TUTORIAL =================
-   Sementara memakai gambar Ruang Pelatihan. Kalau gambar arena latihan sudah ada,
-   ganti url di bawah (data-train-bg diisi tutorial.js: dummy3, dummy5, lawan, duel). */
-.bg-train { opacity: 0; transition: opacity 0.5s ease; background: url("../assets/v20/pelatihan.jpg") center / cover no-repeat; filter: brightness(0.5) saturate(0.95); }
+   data-train-bg: arena1 / arena2 (Berlatih, diacak), dummy3 & dummy5 (tutorial 1-2),
+   lawan & duel (tutorial 3-4). Tutorial 1-2 rata kanan supaya boneka sasaran
+   selalu kelihatan (posisinya dihitung di tutorial.js: tutPlacePins). */
+.bg-train { opacity: 0; transition: opacity 0.5s ease; background: url("../assets/v20/arena-latih-1.jpg") center / cover no-repeat; filter: brightness(0.62) saturate(0.95); }
+body[data-train-bg="arena2"] .bg-train, body[data-train-bg="duel"] .bg-train { background-image: url("../assets/v20/arena-latih-2.jpg"); }
+body[data-train-bg="dummy3"] .bg-train { background-image: url("../assets/v20/tut-boneka3.jpg"); background-position: right center; filter: brightness(0.8); }
+body[data-train-bg="dummy5"] .bg-train { background-image: url("../assets/v20/tut-boneka5.jpg"); background-position: right center; filter: brightness(0.8); }
 body.v20-train[data-scene="battle"] .bg-train { opacity: 1; }
 
 /* 5 boneka (tutorial): tiga kolom yang lebih rapat */

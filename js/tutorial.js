@@ -11,6 +11,8 @@
    Tim pinjaman: Steven (punya skill area) + Rey (penyembuh).
    Tas pemain yang asli disimpan dulu dan dikembalikan utuh setelah tutorial.
    Latar tiap tahap: body[data-train-bg] (lihat css/v20.css bagian 12).
+   Tahap 1-2: boneka di GAMBAR latar itulah sasarannya. Kotak sasaran
+   (pins) ditaruh tepat di atas boneka gambar, lihat tutPlacePins().
    ============================================ */
 
 const TUT_TEAM_IDS = ["char_steven", "char_rey"];
@@ -53,6 +55,8 @@ const TUT_STAGES = [
   {
     bg: "dummy3", title: "Tahap 1 · Menembak 3 Boneka",
     foes: function () { return tutDummies(3, 150); },
+    // [tengah X %, atas %, bawah %, lebar %] boneka di assets/v20/tut-boneka3.jpg
+    pins: [[74.8, 56, 78, 5.2], [83, 57, 81, 6], [95.3, 58, 87, 7]],
     intro: [
       "Tiap giliran, SATU karaktermu bergerak. Setelah itu giliran lawan.",
       "Cara menyerang: ketuk karaktermu di kiri, pilih skill, lalu ketuk boneka yang mau diserang.",
@@ -64,6 +68,8 @@ const TUT_STAGES = [
   {
     bg: "dummy5", title: "Tahap 2 · Serangan Area ke 5 Boneka",
     foes: function () { return tutDummies(5, 160); },
+    // 5 boneka terdepan di assets/v20/tut-boneka5.jpg (gambar dicerminkan supaya boneka di sisi musuh)
+    pins: [[56, 56, 68, 3.6], [64.5, 58, 72, 4], [73, 57, 73, 4.5], [82, 57, 80, 6], [94.5, 56, 80, 7.5]],
     intro: [
       "Skill bertanda AREA mengenai beberapa musuh sekaligus. Hemat giliran!",
       "Steven punya \"Putaran Bambu Ganda\" dan \"Hujan Bambu Runcing\". Arahkan ke barisan boneka.",
@@ -143,6 +149,7 @@ function tutEnd() {
   tutorial = null;
   window.v20TutorialActive = false;
   delete document.body.dataset.trainBg;
+  document.body.classList.remove("tut-pinned", "tut-pinned5", "tut-aiming");
   tutCloseModals();
   const coach = document.getElementById("tut-coach");
   if (coach) coach.remove();
@@ -382,10 +389,69 @@ renderTeamSlots = (function (orig) { // fighters.js
         const svg = slot.querySelector(".fh-svg");
         if (svg) svg.outerHTML = TUT_DUMMY_SVG;
       });
+      tutPlacePins();
     }
     return r;
   };
 })(renderTeamSlots);
+
+/* ---------- Tahap 1-2: sasaran = boneka di gambar latar ----------
+   Latar dipasang "cover" dan rata kanan (css/v20.css), jadi posisi tiap boneka
+   di layar bisa dihitung dari ukuran layar. Kotak karakter musuh (boneka)
+   dipindah ke situ: yang terlihat adalah boneka gambar + penanda sasaran. */
+const TUT_BG_RATIO = 2048 / 1144;
+function tutCurrentPins() {
+  if (!tutorial || !tutorial.inBattle) return null;
+  const st = TUT_STAGES[tutorial.stage];
+  return st && st.pins ? st.pins : null;
+}
+function tutPlacePins() {
+  let pins = tutCurrentPins();
+  const W = window.innerWidth, H = window.innerHeight;
+  if (pins && W < H) pins = null; // layar tegak: pakai susunan biasa
+  document.body.classList.toggle("tut-pinned", !!pins);
+  document.body.classList.toggle("tut-pinned5", !!pins && pins.length >= 5);
+  if (!pins) return;
+  const dispW = Math.max(W, H * TUT_BG_RATIO), dispH = dispW / TUT_BG_RATIO;
+  const offX = W - dispW, offY = (H - dispH) / 2;   // background-position: right center
+  pins.forEach(function (p, i) {
+    const el = document.querySelector('#enemy-slots .fighter[data-unit-id="enemy_' + TUT_DUMMY_PREFIX + (i + 1) + '"]');
+    if (!el) return;
+    const fig = el.querySelector(".fh-fig");
+    if (!fig) return;
+    let w = p[3] / 100 * dispW, x = offX + p[0] / 100 * dispW - w / 2;
+    if (w < 34) { x -= (34 - w) / 2; w = 34; }       // sasaran kecil tetap mudah diketuk
+    const y = offY + p[1] / 100 * dispH, h = (p[2] - p[1]) / 100 * dispH;
+    el.classList.add("tut-pin");
+    el.style.setProperty("--pin-w", Math.round(w) + "px");
+    el.style.left = "0px"; el.style.top = "0px";
+    fig.style.width = w + "px"; fig.style.height = h + "px";
+    if (!fig.querySelector(".tut-reticle")) fig.appendChild(tutEl("span", "tut-reticle"));
+    const r = fig.getBoundingClientRect();           // koreksi kalau ada induk yang bergeser
+    el.style.left = (x - r.left) + "px";
+    el.style.top = (y - r.top) + "px";
+  });
+}
+let tutPinTimer = null;
+window.addEventListener("resize", function () {
+  clearTimeout(tutPinTimer);
+  tutPinTimer = setTimeout(function () { if (tutCurrentPins()) tutPlacePins(); }, 120);
+});
+
+// Saat memilih sasaran, panel skill diperkecil supaya boneka di bawah tidak tertutup.
+showSkillPanel = (function (orig) { // mechanics.js
+  return function () {
+    const r = orig.apply(this, arguments);
+    document.body.classList.toggle("tut-aiming", !!(tutCurrentPins() && pendingSkill));
+    return r;
+  };
+})(showSkillPanel);
+hideSkillPanel = (function (orig) { // battle.js
+  return function () {
+    document.body.classList.remove("tut-aiming");
+    return orig.apply(this, arguments);
+  };
+})(hideSkillPanel);
 
 // Gaya tutorial (kecil, jadi ditaruh di sini)
 (function tutorialStyle() {
@@ -423,6 +489,38 @@ body:not([data-scene="battle"]) .tut-coach { display: none; }
 .fighter.tut-dummy .fh-hud { flex-direction: column; align-items: flex-end; }
 .fighter.tut-dummy .fh-name { min-width: 0; max-width: 100%; }
 .fighter.tut-dummy .fh-bars { width: 100%; flex: none; }
+
+/* Tahap 1-2: kotak sasaran di atas boneka gambar */
+body.tut-pinned .team-enemy .fighter.tut-pin { position: fixed; z-index: 6; width: var(--pin-w); margin: 0; transform: none; }
+.fighter.tut-pin .fh-stage { margin: 0; }
+.fighter.tut-pin .fh-side { display: none; }
+.fighter.tut-pin .fh-fig { animation: none; flex: none; }
+.fighter.tut-pin .fh-svg { opacity: 0; }
+.fighter.tut-pin .fh-hud { position: absolute; left: 50%; bottom: 100%; width: 58px; margin-bottom: 4px; transform: translateX(-50%); }
+.fighter.tut-pin .fh-name { display: none; }
+.fighter.tut-pin .fh-bars { width: 100%; }
+.fighter.tut-pin .fh-pre { display: none; }
+.fighter.tut-pin .fh-mark::before { width: 150%; height: 14%; bottom: -4%; }
+.fighter.tut-pin .fh-mark::after { top: -2px; }
+.tut-reticle { position: absolute; left: 50%; top: 34%; width: min(26px, 70%); aspect-ratio: 1; transform: translate(-50%, -50%); pointer-events: none;
+  border-radius: 50%; border: 2px solid rgba(255, 210, 120, 0.75); box-shadow: 0 0 8px rgba(255, 190, 90, 0.6);
+  background: radial-gradient(circle, rgba(255, 90, 90, 0.9) 0 16%, transparent 18%); animation: tut-ret 1.6s ease-in-out infinite; }
+.tut-reticle::before, .tut-reticle::after { content: ""; position: absolute; left: 50%; top: 50%; background: rgba(255, 210, 120, 0.85); transform: translate(-50%, -50%); }
+.tut-reticle::before { width: 150%; height: 1.5px; }
+.tut-reticle::after { width: 1.5px; height: 150%; }
+.fighter.tut-pin.valid-target .tut-reticle { border-color: #ff5a5a; box-shadow: 0 0 12px #ff5a5a; animation-duration: 0.8s; }
+.fighter.tut-pin .fh-fig.hit::before { content: ""; position: absolute; inset: 0; border-radius: 40%; background: radial-gradient(circle, rgba(255, 220, 160, 0.75), transparent 70%); animation: v20-fade 0.4s ease-out reverse both; }
+.fighter.tut-pin.dead .fh-fig { transform: none; filter: none; opacity: 1; }
+.fighter.tut-pin.dead .tut-reticle { animation: none; border-color: rgba(160, 160, 160, 0.6); box-shadow: none; background: none; }
+.fighter.tut-pin.dead .tut-reticle::before, .fighter.tut-pin.dead .tut-reticle::after { background: rgba(255, 90, 90, 0.85); width: 120%; height: 2.5px; }
+.fighter.tut-pin.dead .tut-reticle::before { transform: translate(-50%, -50%) rotate(45deg); }
+.fighter.tut-pin.dead .tut-reticle::after { transform: translate(-50%, -50%) rotate(-45deg); }
+@keyframes tut-ret { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(1.12); } }
+body.tut-pinned .vs-text { opacity: 0; }
+body.tut-pinned5 .arena-divider .battle-log { right: 44%; }
+body.tut-aiming #skill-panel #skill-list { display: none; }
+body.tut-aiming #skill-panel { padding-top: 4px; padding-bottom: 4px; }
+body.tut-aiming.skill-panel-open { padding-bottom: 0; }
 `;
   document.head.appendChild(st);
 })();
