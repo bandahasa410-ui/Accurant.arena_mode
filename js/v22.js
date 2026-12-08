@@ -787,8 +787,11 @@ function v22PlaceGround(team) {
     !(team === "enemy" && document.body.classList.contains("tut-pinned"));
   const spots = on ? v22GroundSpots(team, els.length) : null;
   if (!spots) { els.forEach(v22ClearGround); return; }
-  const dispW = Math.min(W, H * V22_TRAIN_RATIO), dispH = dispW / V22_TRAIN_RATIO;
-  const offX = (W - dispW) / 2, offY = (H - dispH) / 2;
+  // latar "cover" (css/v20.css): arena di tengah, latar boneka tutorial rata kanan
+  const bg = document.body.dataset.trainBg || "arena1";
+  const dispW = Math.max(W, H * V22_TRAIN_RATIO), dispH = dispW / V22_TRAIN_RATIO;
+  const offX = (bg === "dummy3" || bg === "dummy5") ? W - dispW : (W - dispW) / 2, offY = (H - dispH) / 2;
+  const maxY = H * 0.94; // bagian bawah gambar bisa terpotong: kaki tetap di dalam layar
   els.forEach(function (el, i) {
     const fig = el.querySelector(".fh-fig");
     if (!fig) return;
@@ -796,7 +799,7 @@ function v22PlaceGround(team) {
     el.classList.toggle("v22-back", i === 0 && els.length > 1);
     el.style.left = "0px"; el.style.top = "0px";
     const r = fig.getBoundingClientRect();
-    const x = offX + spots[i][0] / 100 * dispW, y = offY + spots[i][1] / 100 * dispH;
+    const x = offX + spots[i][0] / 100 * dispW, y = Math.min(maxY, offY + spots[i][1] / 100 * dispH);
     el.style.left = Math.round(x - (r.left + r.width / 2)) + "px";
     el.style.top = Math.round(y - (r.top + r.height * 0.946)) + "px"; // kaki orang lidi di 87/92 tinggi gambar
   });

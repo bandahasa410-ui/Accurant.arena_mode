@@ -14,8 +14,8 @@
    6. Berlatih: lawan Junior/Senior, 1-2 karakter, Easy/Normal/Hard.
    Tutorial ada di js/tutorial.js.
 
-   Semua gambar latar ditampilkan UTUH (tidak di-zoom): v20Scene() memakai ukuran
-   "contain", sisa layar diisi versi buram dari gambar yang sama.
+   Gambar latar memenuhi layar (zoom / "cover"): v20Scene() membuat kotak seukuran gambar
+   yang menutup seluruh layar, bagian yang lebih dari layar terpotong.
    Pangkat (sementara mengikuti level akun, 5 level per pangkat): lihat V20_RANKS.
    ============================================ */
 
@@ -45,8 +45,7 @@ function v20Back(text, onClick) {
   return b;
 }
 
-/** Gambar latar utuh (tidak di-zoom) di tengah layar, tombol diletakkan dalam % gambar.
-    Sisa layar di kiri-kanan / atas-bawah diisi versi buram gambar yang sama (css/v20.css bagian 2). */
+/** Gambar latar memenuhi layar (zoom, css/v20.css bagian 2), tombol diletakkan dalam % gambar. */
 function v20Scene(src, ratio, cls) {
   const sc = v20El("div", "v20-scene " + (cls || ""));
   sc.style.setProperty("--ar", String(ratio));

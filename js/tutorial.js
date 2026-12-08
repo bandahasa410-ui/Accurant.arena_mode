@@ -396,7 +396,7 @@ renderTeamSlots = (function (orig) { // fighters.js
 })(renderTeamSlots);
 
 /* ---------- Tahap 1-2: sasaran = boneka di gambar latar ----------
-   Latar dipasang utuh di tengah layar ("contain", css/v22.css), jadi posisi tiap boneka
+   Latar dipasang "cover" dan rata kanan (css/v20.css), jadi posisi tiap boneka
    di layar bisa dihitung dari ukuran layar. Kotak karakter musuh (boneka)
    dipindah ke situ: yang terlihat adalah boneka gambar + penanda sasaran. */
 const TUT_BG_RATIO = 2048 / 1144;
@@ -412,8 +412,8 @@ function tutPlacePins() {
   document.body.classList.toggle("tut-pinned", !!pins);
   document.body.classList.toggle("tut-pinned5", !!pins && pins.length >= 5);
   if (!pins) return;
-  const dispW = Math.min(W, H * TUT_BG_RATIO), dispH = dispW / TUT_BG_RATIO;
-  const offX = (W - dispW) / 2, offY = (H - dispH) / 2;   // gambar utuh di tengah (contain, css/v22.css)
+  const dispW = Math.max(W, H * TUT_BG_RATIO), dispH = dispW / TUT_BG_RATIO;
+  const offX = W - dispW, offY = (H - dispH) / 2;   // background-position: right center
   pins.forEach(function (p, i) {
     const el = document.querySelector('#enemy-slots .fighter[data-unit-id="enemy_' + TUT_DUMMY_PREFIX + (i + 1) + '"]');
     if (!el) return;

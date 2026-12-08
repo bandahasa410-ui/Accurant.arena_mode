@@ -96,23 +96,17 @@
 
 /* ================= 2. DASAR LAYAR v20 ================= */
 .v20-screen { position: fixed; inset: 0; z-index: 2; overflow: hidden; padding: 0; margin: 0; color: #f3e6c4; }
-/* Gambar utuh (contain), tidak di-zoom. ::before = isi sisa layar dengan versi buram,
-   ::after = gambar tajam seukuran kotak ini. Tombol (.v20-hot) memakai % kotak ini. */
+/* Gambar memenuhi layar (zoom / "cover"): kotak ini seukuran gambar dan menutup seluruh layar,
+   sisanya terpotong. ::after = gambarnya. Tombol (.v20-hot) memakai % kotak ini. */
 .v20-scene {
   position: absolute; left: 50%; top: 50%;
-  width: min(100vw, calc(100vh * var(--ar))); height: min(100vh, calc(100vw / var(--ar)));
+  width: max(100vw, calc(100vh * var(--ar))); height: max(100vh, calc(100vw / var(--ar)));
   transform: translate(-50%, -50%);
 }
 @supports (height: 100dvh) {
-  .v20-scene { width: min(100vw, calc(100dvh * var(--ar))); height: min(100dvh, calc(100vw / var(--ar))); }
+  .v20-scene { width: max(100vw, calc(100dvh * var(--ar))); height: max(100dvh, calc(100vw / var(--ar))); }
 }
-.v20-scene::before, .v20-scene::after { content: ""; position: absolute; z-index: -1; pointer-events: none; background: var(--img) center / cover no-repeat; }
-.v20-scene::before {
-  left: 50%; top: 50%; width: 100vw; height: 100vh; transform: translate(-50%, -50%) scale(1.12);
-  filter: blur(18px) brightness(0.55) saturate(1.1);
-}
-@supports (height: 100dvh) { .v20-scene::before { height: 100dvh; } }
-.v20-scene::after { inset: 0; background-size: 100% 100%; box-shadow: 0 0 40px 10px rgba(0, 0, 0, 0.35); }
+.v20-scene::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--img) center / 100% 100% no-repeat; }
 .v20-hot { position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%); z-index: 2; cursor: pointer; font-family: inherit; }
 .v20-vignette {
   position: absolute; inset: 0; pointer-events: none; z-index: 1;
@@ -231,6 +225,7 @@
 .ak-latih .ak-arrow { animation: v20-arrow-dl 1.4s ease-in-out infinite; }
 .ak-misi .ak-arrow { animation: v20-arrow-l 1.4s ease-in-out infinite; }
 .ak-latih { width: 104px; height: 27px; font-size: 0.6rem; gap: 4px; }
+.ak-misi { left: max(var(--x), 68px); } /* tetap utuh di layar sempit (gambar di-zoom) */
 .ak-belajar { animation: v20-door-glow 2.6s ease-in-out infinite; }
 @keyframes v20-arrow-dl { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-3px, 3px); } }
 @keyframes v20-arrow-l { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-4px); } }
@@ -240,7 +235,9 @@
 }
 
 
-/* ================= 6. RUANG PELATIHAN (gambar utuh) ================= */
+/* ================= 6. RUANG PELATIHAN ================= */
+/* gambar sangat lebar: rata kiri supaya tombol Peralatan (kiri) tidak terpotong di layar laptop */
+.pl-scene { left: 0; transform: translateY(-50%); }
 .pl-gear {
   position: absolute; left: 5.5%; top: 56%; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 0; border: 0; background: none;
   cursor: pointer; font-family: inherit; color: #fff2cc;
@@ -286,11 +283,10 @@
 
 
 /* ================= 8. BERLATIH ================= */
-/* gambar utuh di tengah + versi buram di sisa layar */
-.bt-bg { position: absolute; inset: 0; overflow: hidden; }
-.bt-bg::before, .bt-bg::after { content: ""; position: absolute; background: url("../assets/v20/latihan-tanya.jpg") center / contain no-repeat; }
-.bt-bg::before { inset: -30px; background-size: cover; filter: blur(18px) brightness(0.35); }
-.bt-bg::after { inset: 0; filter: brightness(0.58) saturate(1.05); }
+.bt-bg {
+  position: absolute; inset: -12px; background: url("../assets/v20/latihan-tanya.jpg") center / cover no-repeat;
+  filter: blur(1px) brightness(0.55) saturate(1.05);
+}
 .bt-steps { display: flex; gap: 6px; margin: 0 auto; padding-right: 60px; }
 .bt-step { padding: 2px 9px; border-radius: 999px; font-size: 0.56rem; letter-spacing: 1px; color: #8d93a3; border: 1px solid rgba(141, 147, 163, 0.35); background: rgba(8, 10, 18, 0.6); }
 .bt-step.now { color: #fff2cc; border-color: #e8c874; }
@@ -345,13 +341,13 @@
 
 /* ================= 9. LATAR ARENA LATIHAN & TUTORIAL =================
    data-train-bg: arena1 / arena2 (Berlatih, diacak), dummy3 & dummy5 (tutorial 1-2),
-   lawan & duel (tutorial 3-4). Gambar utuh di tengah (contain, lihat css/v22.css),
+   lawan & duel (tutorial 3-4). Gambar memenuhi layar ("cover"; boneka rata kanan),
    posisi boneka sasaran dihitung di tutorial.js (tutPlacePins), karakter berdiri
    di tanah gambar (js/v22.js: v22PlaceGround). */
 .bg-train { opacity: 0; transition: opacity 0.5s ease; background: url("../assets/v20/arena-latih-1.jpg") center / cover no-repeat; filter: brightness(0.62) saturate(0.95); }
 body[data-train-bg="arena2"] .bg-train, body[data-train-bg="duel"] .bg-train { background-image: url("../assets/v20/arena-latih-2.jpg"); }
-body[data-train-bg="dummy3"] .bg-train { background-image: url("../assets/v20/tut-boneka3.jpg"); filter: brightness(0.8); }
-body[data-train-bg="dummy5"] .bg-train { background-image: url("../assets/v20/tut-boneka5.jpg"); filter: brightness(0.8); }
+body[data-train-bg="dummy3"] .bg-train { background-image: url("../assets/v20/tut-boneka3.jpg"); background-position: right center; filter: brightness(0.8); }
+body[data-train-bg="dummy5"] .bg-train { background-image: url("../assets/v20/tut-boneka5.jpg"); background-position: right center; filter: brightness(0.8); }
 body.v20-train[data-scene="battle"] .bg-train { opacity: 1; }
 
 /* 5 boneka (tutorial): tiga kolom yang lebih rapat */

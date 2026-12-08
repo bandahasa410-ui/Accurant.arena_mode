@@ -1,5 +1,11 @@
 # Catatan Update Accurant Arena
 
+## v22.1 (8 Des 2026)
+
+| Bagian | Sekarang |
+|---|---|
+| Latar di-zoom lagi | Untuk sementara semua gambar latar kembali memenuhi layar seperti dulu (Beranda, Toko, Arena, Kamar, Catatan, Akademi, Ruang Belajar, Ambil Misi, Ruang Pelatihan, Peralatan, Berpetualang, Berlatih, arena latihan, tutorial). Pinggir buram dihapus. Tombol di atas gambar, boneka sasaran tutorial, dan tempat karakter berdiri ikut menyesuaikan. Ruang Pelatihan rata kiri supaya tombol Peralatan tidak terpotong di laptop. |
+
 ## v22 (4 Des 2026)
 
 | Bagian | Sekarang |
