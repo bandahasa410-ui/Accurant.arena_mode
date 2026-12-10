@@ -68,8 +68,8 @@ const TUT_STAGES = [
   {
     bg: "dummy5", title: "Tahap 2 · Serangan Area ke 5 Boneka",
     foes: function () { return tutDummies(5, 160); },
-    // 5 boneka terdepan di assets/v20/tut-boneka5.jpg (gambar dicerminkan supaya boneka di sisi musuh)
-    pins: [[56, 56, 68, 3.6], [64.5, 58, 72, 4], [73, 57, 73, 4.5], [82, 57, 80, 6], [94.5, 56, 80, 7.5]],
+    // 5 boneka terdepan di assets/v20/tut-boneka5.jpg (gambar satu dunia, boneka di sisi kanan)
+    pins: [[50.7, 54.5, 66, 3.6], [56.8, 53, 68, 4.3], [63.7, 50, 72, 5], [74.5, 47, 79.5, 6.5], [87.9, 41, 86, 8.5]],
     intro: [
       "Skill bertanda AREA mengenai beberapa musuh sekaligus. Hemat giliran!",
       "Steven punya \"Putaran Bambu Ganda\" dan \"Hujan Bambu Runcing\". Arahkan ke barisan boneka.",
@@ -399,7 +399,7 @@ renderTeamSlots = (function (orig) { // fighters.js
    Latar dipasang "cover" dan rata kanan (css/v20.css), jadi posisi tiap boneka
    di layar bisa dihitung dari ukuran layar. Kotak karakter musuh (boneka)
    dipindah ke situ: yang terlihat adalah boneka gambar + penanda sasaran. */
-const TUT_BG_RATIO = 2048 / 1144;
+function tutBgRatio() { return document.body.dataset.trainBg === "dummy3" ? 2048 / 1144 : 2520 / 1069; } // tut-boneka3 masih gambar lama
 function tutCurrentPins() {
   if (!tutorial || !tutorial.inBattle) return null;
   const st = TUT_STAGES[tutorial.stage];
@@ -412,7 +412,7 @@ function tutPlacePins() {
   document.body.classList.toggle("tut-pinned", !!pins);
   document.body.classList.toggle("tut-pinned5", !!pins && pins.length >= 5);
   if (!pins) return;
-  const dispW = Math.max(W, H * TUT_BG_RATIO), dispH = dispW / TUT_BG_RATIO;
+  const ratio = tutBgRatio(), dispW = Math.max(W, H * ratio), dispH = dispW / ratio;
   const offX = W - dispW, offY = (H - dispH) / 2;   // background-position: right center
   pins.forEach(function (p, i) {
     const el = document.querySelector('#enemy-slots .fighter[data-unit-id="enemy_' + TUT_DUMMY_PREFIX + (i + 1) + '"]');

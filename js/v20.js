@@ -313,7 +313,7 @@ function goToPergi() {
 
 /* ---------- 4. Kamar ---------- */
 // Gambar kamar + titik tombol (dalam % gambar): buku = Daftar Karakter, pena = Catatan.
-const V20_KAMAR = { src: "assets/v20/kamar.jpg", ratio: 512 / 286, daftar: [31, 61], pena: [45.5, 64] };
+const V20_KAMAR = { src: "assets/v20/kamar.jpg", ratio: 2520 / 1069, daftar: [33.8, 63], pena: [41.5, 59] };
 
 function v20AvatarNode(cls) {
   const wrap = v20El("span", "v20-avatar " + (cls || ""));
@@ -347,7 +347,7 @@ function v20RankBadge(level, cls) {
 
 
 /* ---------- 5. Berpetualang ---------- */
-const V20_VILLAGE = { src: "assets/v20/petualang.jpg", ratio: 2048 / 1144 };
+const V20_VILLAGE = { src: "assets/v20/petualang.jpg", ratio: 2520 / 1069 };
 
 function goToPetualang() {
   const s = v20Show("petualang-screen");
@@ -367,10 +367,10 @@ function goToPetualang() {
 
 /* ---------- 6. Akademi Sihir ---------- */
 const V20_ACADEMY = {
-  src: "assets/v20/akademi.jpg", ratio: 1600 / 893,
-  belajar: [57.8, 64],   // pintu utama
-  latih: [31.5, 68.5],   // di antara dua api unggun di kiri, panah ke kiri bawah (tangga)
-  misi: [9.5, 80]        // kiri bawah, panah ke kiri
+  src: "assets/v20/akademi.jpg", ratio: 2520 / 1069,
+  belajar: [46.6, 69],   // pintu utama
+  latih: [20.5, 72],     // jalan di antara anglo kiri, menuju lorong lengkung
+  misi: [35, 82]         // tangga batu turun di kiri bawah
 };
 
 function v20HotBtn(pos, label, arrow, cls, onClick) {
@@ -386,8 +386,8 @@ function goToAkademi() {
   s.innerHTML = "";
   const sc = v20Scene(V20_ACADEMY.src, V20_ACADEMY.ratio, "ak-scene");
   sc.appendChild(v20HotBtn(V20_ACADEMY.belajar, "Ruang Belajar", "", "ak-belajar", goToBelajar));
-  sc.appendChild(v20HotBtn(V20_ACADEMY.latih, "Ruang Pelatihan", "↙", "ak-latih", goToPelatihan));
-  sc.appendChild(v20HotBtn(V20_ACADEMY.misi, "Ambil Misi", "←", "ak-misi", goToMisi)); // v22.js
+  sc.appendChild(v20HotBtn(V20_ACADEMY.latih, "Ruang Pelatihan", "↖", "ak-latih", goToPelatihan));
+  sc.appendChild(v20HotBtn(V20_ACADEMY.misi, "Ambil Misi", "↓", "ak-misi", goToMisi)); // v22.js
   s.appendChild(sc);
   s.appendChild(v20El("div", "v20-vignette soft"));
   const top = v20El("div", "v20-topbar");
@@ -632,7 +632,7 @@ function startTraining(diffKey) {
   arenaMode = "latihan";
   currentDifficulty = diffKey;
   freeBattleEnemyTeam = foes;
-  document.body.dataset.trainBg = Math.random() < 0.5 ? "arena1" : "arena2"; // gambar arena latihan diacak (css/v20.css bagian 12)
+  document.body.dataset.trainBg = "arena1"; // satu gambar arena latihan (css/v20.css bagian 12)
   startBattle(team); // main.js (+ arenaIntro.js)
 }
 

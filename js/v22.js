@@ -384,7 +384,7 @@ const V22_PERGI = [
 
 function renderPergi(screen) {
   screen.innerHTML = "";
-  screen.appendChild(v20Scene("assets/v20/kastil.jpg", 1600 / 893, "pg-scene"));
+  screen.appendChild(v20Scene("assets/v20/kastil.jpg", 2520 / 1069, "pg-scene"));
   screen.appendChild(v20El("div", "v20-vignette pg-dim"));
   v22TopBar(screen, "Beranda", goToHomeScreen);
 
@@ -470,7 +470,7 @@ function goToBelajar() {
   v22RescueBaca();
   const s = v20Show("belajar-screen");
   s.innerHTML = "";
-  s.appendChild(v20Scene("assets/v20/kelas.jpg", 512 / 286, "bl-scene"));
+  s.appendChild(v20Scene("assets/v20/kelas.jpg", 2520 / 1069, "bl-scene"));
   s.appendChild(v20El("div", "v20-vignette soft"));
   v22TopBar(s, "Akademi", goToAkademi, "Ruang Belajar");
 
@@ -759,10 +759,11 @@ function v22DrawKuis(body) {
 // 8a. Bar keterangan (log) disembunyikan lewat css/v22.css; tulisan damage & efek sudah cukup.
 
 // 8b. Berlatih & Tutorial: karakter berdiri di tanah gambar latar (titik kaki dalam % gambar).
-const V22_TRAIN_RATIO = 2048 / 1144;
+const V22_TRAIN_RATIO = 2520 / 1069;
+function v22TrainRatio(bg) { return bg === "dummy3" ? 2048 / 1144 : V22_TRAIN_RATIO; } // tut-boneka3 masih gambar lama
 const V22_GROUND = {
   arena: { 1: [[25, 87]], 2: [[31, 81], [15, 92]] }, // arena-latih-1/2 (Berlatih, tutorial 3-4)
-  dummy: { 1: [[22, 87]], 2: [[27, 81], [12, 92]] }  // tut-boneka3/5 (tutorial 1-2): pemain di lingkaran sihir kiri
+  dummy: { 1: [[19, 87]], 2: [[25, 81], [11, 92]] }  // tut-boneka3/5 (tutorial 1-2): pemain di lingkaran sihir kiri
 };
 
 function v22GroundSpots(team, n) {
@@ -789,7 +790,7 @@ function v22PlaceGround(team) {
   if (!spots) { els.forEach(v22ClearGround); return; }
   // latar "cover" (css/v20.css): arena di tengah, latar boneka tutorial rata kanan
   const bg = document.body.dataset.trainBg || "arena1";
-  const dispW = Math.max(W, H * V22_TRAIN_RATIO), dispH = dispW / V22_TRAIN_RATIO;
+  const ratio = v22TrainRatio(bg), dispW = Math.max(W, H * ratio), dispH = dispW / ratio;
   const offX = (bg === "dummy3" || bg === "dummy5") ? W - dispW : (W - dispW) / 2, offY = (H - dispH) / 2;
   const maxY = H * 0.94; // bagian bawah gambar bisa terpotong: kaki tetap di dalam layar
   els.forEach(function (el, i) {

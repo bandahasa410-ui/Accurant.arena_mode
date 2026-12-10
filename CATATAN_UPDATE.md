@@ -1,5 +1,16 @@
 # Catatan Update Accurant Arena
 
+## v23 (10 Des 2026) · Satu Dunia
+
+| Bagian | Sekarang |
+|---|---|
+| Satu kota | Semua latar diganti gambar 21:9 baru dari Alex: semua halaman jadi tempat di satu ibu kota (Katedral Agung, jurang, Jembatan Panjang, Benteng Arena). Diganti: Beranda, Kamar, Akademi Sihir, Ruang Belajar, Pergi (gerbang + 2 kartu), Berpetualang, Berlatih, arena Berlatih, Tutorial tahap 2, Toko, Toko Artefak, Museum (gedung & ruang pamer), Menu Arena. |
+| Halaman yang dulu kosong | Sekarang bergambar: Arena tempur (Benteng Arena dari dalam), Pilih Tim (ruang persiapan), Daftar Karakter & Data (galeri potret), Pengaturan (ruang jam), Baca (perpustakaan), Menang (tembok benteng melihat kota), Kalah (reruntuhan). Latar kastil buatan di arena tempur diganti gambar. |
+| Arena Berlatih | Pakai satu gambar saja (halaman ritual), tidak diacak lagi. Tutorial tahap 3 & 4 juga pakai gambar ini. |
+| Tombol ikut gambar | Akademi: Ruang Belajar di pintu utama, Ruang Pelatihan di jalan antara anglo kiri, Ambil Misi di tangga batu. Kamar: buku = Daftar Karakter, pena = Catatan, di meja baru. Tutorial tahap 2: sasaran tepat di 5 boneka depan. |
+| Warna tiap tempat | Tombol kembali, label tombol, judul, dan bar atas memakai warna khas tempatnya: emas anglo (Beranda), merah perapian (Kamar), hijau tembaga (Akademi), ungu sihir (Pelatihan & Berlatih), merah panji (Arena), ungu kristal (Toko Artefak), kuningan (Pengaturan). Atur di `css/v23.css`. |
+| Belum ada gambar baru | Tutorial tahap 1 (3 boneka) dan Catatan masih memakai gambar lama. |
+
 ## v22.1 (8 Des 2026)
 
 | Bagian | Sekarang |

@@ -5,7 +5,7 @@
    - Strategi: ambil dari internet dulu (update langsung terlihat), kalau gagal
      pakai salinan di cache.
    - NAIKKAN CACHE_VERSION setiap rilis supaya cache lama dibersihkan. */
-const CACHE_VERSION = "v14";
+const CACHE_VERSION = "v15";
 const CACHE_NAME = "accurant-arena-" + CACHE_VERSION;
 
 const CORE_FILES = [
@@ -27,6 +27,15 @@ const CORE_FILES = [
   "css/v20.css",
   "css/profil.css",
   "css/v22.css",
+  "css/v23.css",
+  "assets/dunia/arena-tempur.jpg",
+  "assets/dunia/pilih-tim.jpg",
+  "assets/dunia/pengaturan.jpg",
+  "assets/dunia/daftar-karakter.jpg",
+  "assets/dunia/baca.jpg",
+  "assets/dunia/menang.jpg",
+  "assets/dunia/kalah.jpg",
+  "assets/museum/museum-ruang.jpg",
   "assets/museum/museum-gedung.jpg",
   "assets/v20/kamar.jpg",
   "assets/v20/kastil.jpg",
@@ -46,7 +55,6 @@ const CORE_FILES = [
   "assets/v20/tut-boneka5.jpg",
   "assets/v20/petualang.jpg",
   "assets/v20/arena-latih-1.jpg",
-  "assets/v20/arena-latih-2.jpg",
   "assets/v20/misi.jpg",
   "assets/v20/pergi-petualang.jpg",
   "assets/v20/pergi-tempur.jpg",

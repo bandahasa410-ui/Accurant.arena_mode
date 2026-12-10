@@ -345,7 +345,6 @@
    posisi boneka sasaran dihitung di tutorial.js (tutPlacePins), karakter berdiri
    di tanah gambar (js/v22.js: v22PlaceGround). */
 .bg-train { opacity: 0; transition: opacity 0.5s ease; background: url("../assets/v20/arena-latih-1.jpg") center / cover no-repeat; filter: brightness(0.62) saturate(0.95); }
-body[data-train-bg="arena2"] .bg-train, body[data-train-bg="duel"] .bg-train { background-image: url("../assets/v20/arena-latih-2.jpg"); }
 body[data-train-bg="dummy3"] .bg-train { background-image: url("../assets/v20/tut-boneka3.jpg"); background-position: right center; filter: brightness(0.8); }
 body[data-train-bg="dummy5"] .bg-train { background-image: url("../assets/v20/tut-boneka5.jpg"); background-position: right center; filter: brightness(0.8); }
 body.v20-train[data-scene="battle"] .bg-train { opacity: 1; }
