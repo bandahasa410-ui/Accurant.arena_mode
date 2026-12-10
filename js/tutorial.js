@@ -56,7 +56,7 @@ const TUT_STAGES = [
     bg: "dummy3", title: "Tahap 1 · Menembak 3 Boneka",
     foes: function () { return tutDummies(3, 150); },
     // [tengah X %, atas %, bawah %, lebar %] boneka di assets/v20/tut-boneka3.jpg
-    pins: [[74.8, 56, 78, 5.2], [83, 57, 81, 6], [95.3, 58, 87, 7]],
+    pins: [[70.3, 53.5, 80, 5], [79.6, 49, 86, 6.3], [92.4, 42, 90, 8]],
     intro: [
       "Tiap giliran, SATU karaktermu bergerak. Setelah itu giliran lawan.",
       "Cara menyerang: ketuk karaktermu di kiri, pilih skill, lalu ketuk boneka yang mau diserang.",
@@ -399,7 +399,7 @@ renderTeamSlots = (function (orig) { // fighters.js
    Latar dipasang "cover" dan rata kanan (css/v20.css), jadi posisi tiap boneka
    di layar bisa dihitung dari ukuran layar. Kotak karakter musuh (boneka)
    dipindah ke situ: yang terlihat adalah boneka gambar + penanda sasaran. */
-function tutBgRatio() { return document.body.dataset.trainBg === "dummy3" ? 2048 / 1144 : 2520 / 1069; } // tut-boneka3 masih gambar lama
+function tutBgRatio() { return 2520 / 1069; } // semua latar tutorial 21:9
 function tutCurrentPins() {
   if (!tutorial || !tutorial.inBattle) return null;
   const st = TUT_STAGES[tutorial.stage];

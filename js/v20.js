@@ -402,7 +402,7 @@ function goToAkademi() {
 function goToPelatihan() {
   const s = v20Show("pelatihan-screen");
   s.innerHTML = "";
-  const pan = v20Scene("assets/v20/pelatihan.jpg", 2048 / 868, "pl-scene");
+  const pan = v20Scene("assets/v20/pelatihan.jpg", 3600 / 893, "pl-scene");
   const gear = v20El("button", "pl-gear");
   gear.type = "button";
   gear.appendChild(v20El("span", "pl-gear-ic", "🪄"));
@@ -449,7 +449,7 @@ const V20_WANDS = [
 function goToPeralatan() {
   const s = v20Show("peralatan-screen");
   s.innerHTML = "";
-  s.appendChild(v20Scene("assets/v20/peralatan.jpg", 512 / 217, "pr-scene"));
+  s.appendChild(v20Scene("assets/v20/peralatan.jpg", 2520 / 1069, "pr-scene"));
   s.appendChild(v20El("div", "v20-vignette soft"));
   const top = v20El("div", "v20-topbar");
   top.appendChild(v20Back("Ruang Pelatihan", goToPelatihan));
