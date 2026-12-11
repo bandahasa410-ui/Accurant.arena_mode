@@ -443,7 +443,7 @@ function renderPergi(screen) {
 function goToMisi() {
   const s = v20Show("misi-screen");
   s.innerHTML = "";
-  s.appendChild(v20Scene("assets/v20/misi.jpg", 2048 / 1144, "ms-scene"));
+  s.appendChild(v20Scene("assets/v20/misi.jpg", 512 / 217, "ms-scene"));
   s.appendChild(v20El("div", "v20-vignette soft"));
   v22TopBar(s, "Akademi", goToAkademi, "Ambil Misi");
   s.appendChild(v20El("div", "ms-empty", "Papan misi masih kosong"));
@@ -760,10 +760,10 @@ function v22DrawKuis(body) {
 
 // 8b. Berlatih & Tutorial: karakter berdiri di tanah gambar latar (titik kaki dalam % gambar).
 const V22_TRAIN_RATIO = 2520 / 1069;
-function v22TrainRatio(bg) { return bg === "dummy3" ? 2048 / 1144 : V22_TRAIN_RATIO; } // tut-boneka3 masih gambar lama
+function v22TrainRatio() { return V22_TRAIN_RATIO; } // semua latar latihan 21:9
 const V22_GROUND = {
   arena: { 1: [[25, 87]], 2: [[31, 81], [15, 92]] }, // arena-latih-1/2 (Berlatih, tutorial 3-4)
-  dummy: { 1: [[19, 87]], 2: [[25, 81], [11, 92]] }  // tut-boneka3/5 (tutorial 1-2): pemain di lingkaran sihir kiri
+  dummy: { 1: [[22, 87]], 2: [[28, 81], [16, 92]] }  // tut-boneka3/5 (tutorial 1-2): pemain di lingkaran sihir kiri
 };
 
 function v22GroundSpots(team, n) {

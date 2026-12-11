@@ -1,5 +1,14 @@
 # Catatan Update Accurant Arena
 
+## v23.1 (10 Des 2026)
+
+| Bagian | Sekarang |
+|---|---|
+| Ruang Pelatihan | Gambar aula panorama baru (patung penjaga, lingkaran sihir). Kamera panorama bergeser pelan dari kiri ke kanan lalu balik (30 detik). Lihat Peralatan di rak tongkat kiri. |
+| Peralatan | Gambar baru: gerbang besi berantai dengan 6 tongkat terkunci. |
+| Tutorial tahap 1 | Gambar baru 3 boneka; sasaran pas di boneka, karakter di lingkaran sihir kiri. |
+| Ambil Misi | Gambar ruang perang (meja peta, papan misi, perapian). |
+
 ## v23 (10 Des 2026) · Satu Dunia
 
 | Bagian | Sekarang |
