@@ -9,7 +9,7 @@
 | Karakter yang dikeluarkan | Zaenal, Oleander, Eugeo, Alexandru, Vloryn, Raser, Gloo, Lylia, Clay, Marcel, Danzo, Milhyea, Zelonc, Simon Reinbert, Annerose, Loki Maurer, Kaiser, Neobert, "?". Data lengkapnya disimpan di `arsip/karakter_dihapus.js` (tidak dimuat game, bisa dikembalikan kapan saja). |
 | Daftar & Ruang Belajar | Kedudukan tidak ditampilkan lagi. Kartu menampilkan kelas (mis. Sihir Api). Ensiklopedia disaring menurut Pernafasan / Sihir / Artefak. |
 | Beranda | Toko, Museum, Kamar jadi tiga tombol sama besar (ikon bulat, judul, keterangan kecil, gambar tempat samar). Pergi dan Masuk sekeluarga di kanan. Kolom kiri dan kanan sama tinggi, tepi atas-bawahnya sejajar. Atur di `css/v24.css`. |
-| Akademi Sihir | Tombol Ruang Belajar, Ruang Pelatihan, Ambil Misi jadi persegi panjang di tengah layar, bertumpuk ke bawah (`js/v24.js`). |
+| Pergi | Berpetualang, Bertempur, dan 3 tujuan terkunci jadi tombol persegi panjang di tengah layar, bertumpuk ke bawah (dulu kartu besar dua kolom). Atur di `js/v24.js` dan `css/v24.css`. Akademi Sihir tetap seperti v23. |
 | Catatan | Tingkat kekuatan lama (Junior, Senior, Master, dst.) masih dipakai diam-diam untuk stat, pilihan lawan Berlatih, dan Roulette. |
 
 ## v23.1 (10 Des 2026)

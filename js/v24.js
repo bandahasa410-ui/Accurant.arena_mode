@@ -1,43 +1,59 @@
 /* ============================================
    ACCURANT - V24.JS
-   Akademi Sihir (halaman setelah tombol Masuk):
-   tombol persegi panjang di tengah layar, bertumpuk ke bawah.
-   Menggantikan tombol-tombol yang dulu menempel di gambar (v20.js).
+   Halaman Pergi: tombol persegi panjang di tengah layar, bertumpuk ke bawah
+   (Berpetualang, Bertempur, lalu tujuan yang masih terkunci).
+   Menggantikan kartu besar dua kolom di v22.js. Daftar tujuannya tetap
+   V22_PERGI (v22.js), jadi menambah tujuan cukup di sana.
    Dimuat setelah v20.js dan v22.js.
    ============================================ */
 
-const V24_ACADEMY_MENU = [
-  { label: "Ruang Belajar", sub: "Pelajari, karakter, ramuan & kuis", icon: "ic-book", go: function () { goToBelajar(); }, main: true }, // v22.js
-  { label: "Ruang Pelatihan", sub: "Berlatih, tutorial & peralatan", icon: "ic-swords", go: function () { goToPelatihan(); } },  // v20.js
-  { label: "Ambil Misi", sub: "Papan misi akademi", icon: "ic-letter", go: function () { goToMisi(); } }                         // v22.js
-];
+const V24_PERGI_ICON = { Berpetualang: "ic-go", Bertempur: "ic-swords" };
 
-function v24AkBtn(item, i) {
-  const b = v20El("button", "ak-btn" + (item.main ? " main" : ""));
+function v24MenuBtn(d, i) {
+  const b = v20El("button", "v24-btn" + (d.locked ? " locked" : ""));
   b.type = "button";
   b.style.setProperty("--i", String(i));
-  const ic = v20El("span", "ak-btn-ic");
-  ic.innerHTML = '<svg class="ic"><use href="#' + item.icon + '"/></svg>';
+  if (!d.locked && d.rgb) b.style.setProperty("--bc", d.rgb);
+
+  if (!d.locked && d.img) {
+    const art = v20El("span", "v24-btn-art");
+    art.style.backgroundImage = "url('" + d.img + "')";
+    b.appendChild(art);
+  }
+  const ic = v20El("span", "v24-btn-ic");
+  ic.innerHTML = '<svg class="ic"><use href="#' + (d.locked ? "ic-lock" : (V24_PERGI_ICON[d.label] || "ic-go")) + '"/></svg>';
   b.appendChild(ic);
-  const txt = v20El("span", "ak-btn-txt");
-  txt.appendChild(v20El("span", "ak-btn-label", item.label));
-  txt.appendChild(v20El("span", "ak-btn-sub", item.sub));
+  const txt = v20El("span", "v24-btn-txt");
+  txt.appendChild(v20El("span", "v24-btn-label", d.locked ? "Terkunci" : d.label));
+  txt.appendChild(v20El("span", "v24-btn-sub", d.sub));
   b.appendChild(txt);
-  b.appendChild(v20El("span", "ak-btn-chev", "›"));
-  b.addEventListener("click", item.go);
+  b.appendChild(v20El("span", "v24-btn-chev", d.locked ? "" : "›"));
+
+  if (d.locked) {
+    b.addEventListener("click", function () {
+      b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
+      v20Toast("Tujuan ini belum dibuka. Tunggu update berikutnya.");
+    });
+  } else {
+    b.addEventListener("click", d.go);
+  }
   return b;
 }
 
-goToAkademi = function () {
-  const s = v20Show("akademi-screen");
-  s.innerHTML = "";
-  s.appendChild(v20Scene(V20_ACADEMY.src, V20_ACADEMY.ratio, "ak-scene")); // gambar saja, tanpa tombol menempel
-  s.appendChild(v20El("div", "v20-vignette soft"));
-  const menu = v20El("nav", "ak-menu");
-  V24_ACADEMY_MENU.forEach(function (item, i) { menu.appendChild(v24AkBtn(item, i)); });
-  s.appendChild(menu);
-  const top = v20El("div", "v20-topbar");
-  top.appendChild(v20Back("Beranda", goToHomeScreen));
-  top.appendChild(v20El("div", "ak-title", "Akademi Sihir"));
-  s.appendChild(top);
+renderPergi = function (screen) { // v22.js
+  screen.innerHTML = "";
+  screen.appendChild(v20Scene("assets/v20/kastil.jpg", 2520 / 1069, "pg-scene"));
+  screen.appendChild(v20El("div", "v20-vignette pg-dim"));
+  v22TopBar(screen, "Beranda", goToHomeScreen);
+
+  const wrap = v20El("div", "v24-pergi");
+  const head = v20El("div", "pg-head");
+  head.appendChild(v20El("div", "pg-kicker", "Gerbang Kota"));
+  head.appendChild(v20El("h2", "pg-title", "Pergi"));
+  wrap.appendChild(head);
+
+  const menu = v20El("nav", "v24-menu");
+  V22_PERGI.forEach(function (d, i) { menu.appendChild(v24MenuBtn(d, i)); });
+  wrap.appendChild(menu);
+  screen.appendChild(wrap);
 };
