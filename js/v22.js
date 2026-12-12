@@ -524,20 +524,26 @@ function v22DrawEnsiklopedia(body) {
   body.innerHTML = "";
   const all = v22EnChars();
   const own = getAvailableCharacters().map(function (c) { return c.id; });
+  // Tanpa kedudukan: saring menurut kelas (Sihir / Pernafasan / Artefak)
+  const v22Sys = function (c) {
+    if (c.powerSystem) return c.powerSystem;
+    return /^Sihir/.test(c.role || "") ? "Magic" : "Breathing";
+  };
+  const SYS_LABEL = { Magic: "Sihir", Breathing: "Pernafasan", Artifact: "Artefak" };
   const ranks = [];
-  all.forEach(function (c) { if (c.rank && ranks.indexOf(c.rank) === -1) ranks.push(c.rank); });
+  all.forEach(function (c) { const k = v22Sys(c); if (SYS_LABEL[k] && ranks.indexOf(k) === -1) ranks.push(k); });
   const wrap = v20El("div", "en-wrap");
 
   const left = v20El("div", "en-left");
   const chips = v20El("div", "en-chips");
-  [["all", "Semua"], ["own", "Milikku"]].concat(ranks.map(function (r) { return [r, r]; })).forEach(function (f) {
+  [["all", "Semua"], ["own", "Milikku"]].concat(ranks.map(function (r) { return [r, SYS_LABEL[r]]; })).forEach(function (f) {
     chips.appendChild(v22Btn("en-chip" + (v22EnFilter === f[0] ? " on" : ""), f[1], function () { v22EnFilter = f[0]; v22DrawEnsiklopedia(body); }));
   });
   left.appendChild(chips);
   const list = all.filter(function (c) {
     if (v22EnFilter === "all") return true;
     if (v22EnFilter === "own") return own.indexOf(c.id) !== -1;
-    return c.rank === v22EnFilter;
+    return v22Sys(c) === v22EnFilter;
   });
   if (!list.some(function (c) { return c.id === v22EnPick; })) v22EnPick = list.length ? list[0].id : null;
   const grid = v20El("div", "en-grid");
@@ -569,7 +575,7 @@ function v22DrawEnsiklopedia(body) {
     head.appendChild(p);
     const who = v20El("div", "en-who");
     who.appendChild(v20El("div", "en-name", c.name));
-    who.appendChild(v20El("div", "en-role", (c.role || "") + (c.rank ? " · " + c.rank : "") + (c.elite ? " · Elit" : "")));
+    who.appendChild(v20El("div", "en-role", (c.role || "") + " · Murid Akademi"));
     who.appendChild(v20El("span", "en-own" + (own.indexOf(c.id) !== -1 ? " yes" : ""), own.indexOf(c.id) !== -1 ? "✓ Milikmu" : "Belum dimiliki"));
     head.appendChild(who);
     det.appendChild(head);

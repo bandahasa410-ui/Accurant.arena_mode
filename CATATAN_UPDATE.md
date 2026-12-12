@@ -1,5 +1,17 @@
 # Catatan Update Accurant Arena
 
+## v24 (12 Des 2026) · Murid Akademi
+
+| Bagian | Sekarang |
+|---|---|
+| Daftar karakter | Hanya 30 murid Akademi dari Alex: Nowrt, Venesa, Rumia, Zoeel, Angel, Lira, Quinn, Mala, Peter, Nicolay, Leon, Rey, Eric, Vincent, Shelly, Steven, Lucaria, Jeff, Ficarne, Vlad, Garan, Clefa, Victor, Emanuel, Dinara, Julian, Loid, Mircea, Ruben, Liora. Tidak ada guru, tidak ada kedudukan, tidak ada wilayah lain. Semua terbuka sejak awal (kunci Imperium level 10 dihapus). Skill belum diubah. |
+| Ganti nama / kelas | Sam → **Lira** (Sihir Api), Kanae → **Liora** (Sihir Anggrek), Napoleon → **Julian** (Sihir Cermin), Lucario → **Lucaria**, Emmanuel → **Emanuel**. Vincent jadi Sihir Timah, Mircea jadi Sihir Lahar, Angel jadi Sihir Sakura. Skill tetap seperti dulu. |
+| Karakter yang dikeluarkan | Zaenal, Oleander, Eugeo, Alexandru, Vloryn, Raser, Gloo, Lylia, Clay, Marcel, Danzo, Milhyea, Zelonc, Simon Reinbert, Annerose, Loki Maurer, Kaiser, Neobert, "?". Data lengkapnya disimpan di `arsip/karakter_dihapus.js` (tidak dimuat game, bisa dikembalikan kapan saja). |
+| Daftar & Ruang Belajar | Kedudukan tidak ditampilkan lagi. Kartu menampilkan kelas (mis. Sihir Api). Ensiklopedia disaring menurut Pernafasan / Sihir / Artefak. |
+| Beranda | Toko, Museum, Kamar jadi tiga tombol sama besar (ikon bulat, judul, keterangan kecil, gambar tempat samar). Pergi dan Masuk sekeluarga di kanan. Kolom kiri dan kanan sama tinggi, tepi atas-bawahnya sejajar. Atur di `css/v24.css`. |
+| Akademi Sihir | Tombol Ruang Belajar, Ruang Pelatihan, Ambil Misi jadi persegi panjang di tengah layar, bertumpuk ke bawah (`js/v24.js`). |
+| Catatan | Tingkat kekuatan lama (Junior, Senior, Master, dst.) masih dipakai diam-diam untuk stat, pilihan lawan Berlatih, dan Roulette. |
+
 ## v23.1 (10 Des 2026)
 
 | Bagian | Sekarang |

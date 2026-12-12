@@ -57,7 +57,7 @@ const CONFER_SHIELD_CAP = 0.5;        // shield Resonance paling banyak 50% max 
 
 // Efek khusus
 const AFSOUL_MAX = 10;                // batas tumpukan Afsoul (Neobert)
-const MIRROR_TURNS = 3;               // Cermin Kutukan Napoleon: 3 putaran
+const MIRROR_TURNS = 3;               // Cermin Kutukan Julian: 3 putaran
 
 const RANK_MULT = {
   Junior: 1, Senior: 1.2, Master: 2.1, Sovereign: 1.4,
@@ -84,18 +84,11 @@ const PRICE_RANK_MULT = {
 
 /* Harga tiap karakter (koin), sesuai rentang kedudukan. */
 const PRICE = {
-  oleander: 1600, angel: 1700, sam: 1600, quinn: 1550, mala: 1500, eugeo: 1650, peter: 1600,
-  nicolay: 1700, leon: 1550, alexandru: 1650, vloryn: 1700, rey: 1500, eric: 1500, vincent: 1600,
-  shelly: 1650, raser: 1600, steven: 1500, gloo: 1550, lucario: 1650, jeff: 1500,
-  ficarne: 1900, garan: 1900, vlad: 1850, lylia: 1950, clefa: 2000,
-  victor: 4200, kanae: 4300, clay: 4400, emmanuel: 3800, dinara: 3400, marcel: 4500,
-  napoleon: 2500,
-  danzo: 3300, milhyea: 3100,
-  regatta: 6700,
-  neobert: 7100, qmark: 7800,
-  mircea: 6800, zelonc: 6900, simon: 6700, ruben: 6600,
-  annerose: 8600, loki: 8900, kaiser: 9500,
-  loid: 9800
+  angel: 1700, lira: 1600, quinn: 1550, mala: 1500, peter: 1600, nicolay: 1700, leon: 1550,
+  rey: 1500, eric: 1500, vincent: 1600, shelly: 1650, steven: 1500, lucaria: 1650, jeff: 1500,
+  ficarne: 1900, garan: 1900, vlad: 1850, clefa: 2000,
+  victor: 4200, emanuel: 3800, dinara: 3400, liora: 4300,
+  julian: 2500, mircea: 6800, ruben: 6600, loid: 9800
 };
 
 // Letak di Toko: region + nomor tab kedudukan (lihat SHOP_REGIONS di shopRegions.js)
@@ -341,7 +334,7 @@ function C(key, name, role, system, rank, icon, stats, skills, extra) {
     id: "char_" + key, name: name, role: role, icon: icon,
     elite: true, price: Math.round((PRICE[key] || RANK_PRICE[rank]) * (PRICE_RANK_MULT[rank] || 1) / 50) * 50, rank: rank, powerSystem: system,
     energy: ENERGY_OF[system] || "mana",
-    placement: RANK_PLACE[rank],
+    placement: { region: "ability", rank: 0 }, // semua murid Akademi, tanpa kedudukan
     maxHP: maxHP, maxMana: normalMana,
     attack: Math.round(st.atk * mult), defense: Math.round(st.def * mult), speed: st.spd,
     skills: skills.map(function (d, i) { return buildSkill("char_" + key, i + 1, d, mult); })
@@ -363,25 +356,21 @@ function C(key, name, role, system, rank, icon, stats, skills, extra) {
 /* Lima karakter lama (characters.js) tidak diubah datanya; hanya diberi
    kedudukan supaya bisa dipakai Roulette. */
 (function tagOriginalRanks() {
-  const rankOf = { char_nowrt: "Senior", char_rumia: "Senior", char_zoeel: "Junior", char_venesa: "Junior", char_zaenal: "Junior" };
+  const rankOf = { char_nowrt: "Senior", char_rumia: "Senior", char_zoeel: "Junior", char_venesa: "Junior" };
   CHARACTER_DATABASE.forEach(function (c) {
     if (!c.rank && rankOf[c.id]) c.rank = rankOf[c.id];
   });
 })();
 
 /* ============================================================
-   JUNIOR (x1) - Ability Classroom I
+   MURID AKADEMI (Ability Classroom)
+   Semua karakter adalah murid Akademi: tidak ada guru, tidak ada kedudukan.
+   Urutan = urutan dari Alex (12 Des 2026). Nowrt, Venesa, Rumia, Zoeel ada di characters.js.
+   Kata Junior/Senior/Master/... di bawah TIDAK ditampilkan sebagai kedudukan;
+   hanya tingkat kekuatan tersembunyi (pengali stat, Berlatih, Roulette).
+   Karakter yang dikeluarkan disimpan di arsip/karakter_dihapus.js.
    ============================================================ */
-C("oleander", "Oleander", "Pernafasan Binatang", "Breathing", "Junior", "🐗", { hp: 900, atk: 150, def: 65 }, [
-  ["Raungan Binatang Buas", "AA", 200, "Raungan mengguncang seluruh musuh."],
-  ["Jepitan Taring", "A1", 600, "Taring menjepit satu musuh."],
-  ["Sundulan Babi Hutan", "A1", 800, "Sundulan babi hutan ke satu musuh."],
-  ["Tebasan Cincang", "A1", 900, "Cincangan 150 x 6 ke satu musuh.", { hits: 6 }],
-  ["Kurban T-Rex", "HA", 500, "Memakan korban T-Rex, memulihkan HP seluruh tim."],
-  ["Terkaman Kejut", "X1", 2000, "Terkaman maut ke satu musuh."]
-]);
-
-C("angel", "Angel", "Pernafasan Sakura", "Breathing", "Junior", "🌸", { hp: 830, atk: 145 }, [
+C("angel", "Angel", "Sihir Sakura", "Magic", "Junior", "🌸", { hp: 830, atk: 145 }, [
   ["Arena Sakura Bertebaran", "SA", 0, "Kelopak sakura menyelimuti arena, musuh tidak bisa bermain 1x.", { stun: 1 }],
   ["Sakura Beracun", "A1", 200, "Sakura beracun ke satu musuh, racunnya berjalan 5 giliran.", { poison: [0.33, 5] }],
   ["Aroma Sakura Menyengat", "A1", 600, "Aroma sakura menyengat satu musuh."],
@@ -390,13 +379,13 @@ C("angel", "Angel", "Pernafasan Sakura", "Breathing", "Junior", "🌸", { hp: 83
   ["Anugrah Sakura", "RV1", 300, "Menghidupkan 1 sekutu yang kalah, lalu sekutu itu langsung bermain.", { sp: "revive", reviveAct: true }]
 ]);
 
-C("sam", "Sam", "Pernafasan Api", "Breathing", "Junior", "🔥", { hp: 900, atk: 150, def: 70 }, [
+C("lira", "Lira", "Sihir Api", "Magic", "Junior", "🔥", { hp: 900, atk: 150, def: 70 }, [
   ["Tebasan Jalan Api", "A1", 250, "Tebasan api ke satu musuh."],
   ["Pembakaran", "A1", 400, "10 x 40 serangan api beruntun.", { hits: 40 }],
   ["Tebasan Roda Api", "A1", 650, "Tebasan roda api ke satu musuh."],
   ["Kobaran Api Melingkar", "AA", 400, "Kobaran api melingkar menjangkau 3 musuh.", { n: 3 }],
   ["Neraka Bulatan", "AA", 500, "Neraka api ke seluruh musuh."],
-  ["Tebasan Lautan Api", "AA", 100, "Lautan api membakar seluruh musuh dan terus menyala selama Sam masih hidup.", { burn: [0.17, 6], whileAlive: true }]
+  ["Tebasan Lautan Api", "AA", 100, "Lautan api membakar seluruh musuh dan terus menyala selama Lira masih hidup.", { burn: [0.17, 6], whileAlive: true }]
 ]);
 
 C("quinn", "Quinn", "Sihir Catur", "Magic", "Junior", "♟️", { hp: 800, mana: 500, atk: 155 }, [
@@ -415,15 +404,6 @@ C("mala", "Mala", "Sihir Sampah", "Magic", "Junior", "🗑️", { hp: 820, mana:
   ["Area Musuh Full Sampah", "AA", 100, "Area musuh penuh sampah: racun 4 giliran dan musuh TIDAK BISA disembuhkan selama itu.", { poison: [0.17, 4], antiHeal: 4 }],
   ["Hujan Sampah", "AA", 600, "Hujan sampah ke seluruh musuh."],
   ["Plastik Sampah", "A1", 600, "Membungkus satu musuh, lalu hancur sebesar total 1500 damage.", { freeze: 1.5 }]
-]);
-
-C("eugeo", "Eugeo", "Sihir Pedang", "Magic", "Junior", "⚔️", { hp: 850, mana: 450, atk: 155 }, [
-  ["Pengumpulan Pedang", "BS", 0, "Mengumpulkan pedang, damage naik 30% selama 3 giliran.", { buf: ["attack", 0.3, 3] }],
-  ["Putaran Badai Pedang", "AA", 300, "Badai pedang ke seluruh musuh."],
-  ["Sinar Pedang Suci", "HA", 300, "Sinar suci memulihkan Eugeo dan sekutu tepat di sebelahnya.", { near: true }],
-  ["Hujan Pedang", "AA", 500, "Hujan pedang ke seluruh musuh."],
-  ["Hantaman Giant Sword", "A1", 800, "Pedang raksasa menghantam satu musuh."],
-  ["Pedang Penghakiman", "X1", 2000, "Pedang penghakiman ke satu musuh."]
 ]);
 
 C("peter", "Peter", "Pernafasan Cahaya", "Breathing", "Junior", "✨", { hp: 830, atk: 150, spd: 40 }, [
@@ -453,24 +433,6 @@ C("leon", "Leon", "Sihir Lukisan", "Magic", "Junior", "🎨", { hp: 820, mana: 5
   ["Lukisan Cincin Pembalik Damage", "SHA", 0, "Seluruh tim kebal 1 giliran, dan damage yang datang dibalikkan 1,5x lipat ke penyerangnya.", { sh: "absolute", turns: 1, reflect: [1.5, 1] }]
 ]);
 
-C("alexandru", "Alexandru", "Pernafasan Uap", "Breathing", "Junior", "💨", { hp: 850, atk: 150 }, [
-  ["Hembusan Asap", "BS", 0, "Mengumpulkan gas, damage naik 25% selama 3 giliran. Menambah dkg +300 [SEMENTARA: angka dkg buff belum ada di kartu].", { buf: ["attack", 0.25, 3], dkg: 300 }],
-  ["Tebasan Asap Vertikal", "A1", 500, "Tebasan asap ke satu musuh. Menambah dkg +500.", { dkg: 500 }],
-  ["Asap-Asap Penyerang", "A1", 400, "Asap menyerang satu musuh. Menambah dkg +400.", { dkg: 400 }],
-  ["Asap Penyayat", "AA", 700, "Asap menyayat seluruh musuh. Menambah dkg +700.", { dkg: 700 }],
-  ["Kebakaran Hutan", "BS", 0, "Gas berlimpah, damage naik 60% selama 3 giliran. Menambah dkg +600 [SEMENTARA: angka dkg buff belum ada di kartu].", { buf: ["attack", 0.6, 3], dkg: 600 }],
-  ["Boom!", "AA", 1800, "Peledakan: seluruh musuh kena damage sebesar 50% dari dkg yang terkumpul, lalu dkg kembali ke 0.", { sp: "boom" }]
-]);
-
-C("vloryn", "Vloryn", "Pernafasan Jiwa", "Breathing", "Junior", "👻", { hp: 850, atk: 150 }, [
-  ["Hembusan Jiwa Vloryn", "H1", 500, "Memulihkan HP satu sekutu."],
-  ["Tebasan Jiwa yang Kejam", "A1", 700, "Tebasan jiwa ke satu musuh."],
-  ["Kebaikan Jiwa Malaikat", "HA", 600, "Memulihkan HP seluruh tim."],
-  ["Menyetarakan HP", "HA", 0, "HP seluruh sekutu disetarakan dengan HP Vloryn saat itu (tidak melebihi max HP masing-masing).", { sp: "hpequal" }],
-  ["Pertukaran Jiwa", "H1", 0, "Vloryn menukar jiwanya dengan satu sekutu: HP keduanya bertukar.", { sp: "soulswap" }],
-  ["Pembangkit Jiwa", "RV1", 1000, "Menghidupkan 1 sekutu yang kalah dengan HP besar. Giliran lalu berganti seperti biasa.", { sp: "revive" }]
-]);
-
 C("rey", "Rey", "Pernafasan Serangga", "Breathing", "Junior", "🪲", { hp: 830, atk: 148 }, [
   ["Cahaya Kunang-Kunang", "HA", 200, "Kunang-kunang memulihkan seluruh tim."],
   ["Nyamuk Malaria", "AA", 400, "Nyamuk malaria menyerang seluruh musuh."],
@@ -489,7 +451,7 @@ C("eric", "Eric", "Pernafasan Daun", "Breathing", "Junior", "🍃", { hp: 840, a
   ["Tebasan Perguguran", "AA", 900, "Tebasan perguguran ke seluruh musuh."]
 ]);
 
-C("vincent", "Vincent", "Sihir Air Raksa (Mercury Magic)", "Magic", "Junior", "🪞", { hp: 840, mana: 460, atk: 150 }, [
+C("vincent", "Vincent", "Sihir Timah", "Magic", "Junior", "🪞", { hp: 840, mana: 460, atk: 150 }, [
   ["Hujan Air Raksa", "AA", 300, "Hujan air raksa ke seluruh musuh."],
   ["Tombak Terjangan", "A1", 500, "Tombak air raksa ke satu musuh."],
   ["Pembentukan Air Raksa", "BS", 0, "Damage naik 30% untuk 1 serangan.", { buf: ["attack", 0.3, 1] }],
@@ -507,15 +469,6 @@ C("shelly", "Shelly", "Pernafasan Tinta", "Breathing", "Junior", "🖋️", { hp
   ["Tinta Snowman Permanent", "A1", 300, "Tinta permanen menempel dan terus melukai musuh itu selama Shelly masih hidup.", { poison: [0.5, 8], whileAlive: true }]
 ]);
 
-C("raser", "Raser", "Pernafasan Darah", "Breathing", "Junior", "🩸", { hp: 850, atk: 150 }, [
-  ["Tebasan Darah", "A1", 400, "Tebasan darah ke satu musuh."],
-  ["Cekraman Darah", "A1", 700, "Cengkeraman darah ke satu musuh."],
-  ["Rantai Darah Pengerat", "A1", 700, "Rantai darah, musuh tidak bisa bermain 1x.", { stun: 1 }],
-  ["Cabikan Darah Penghancur", "AA", 600, "Cabikan darah ke seluruh musuh."],
-  ["Donor Darah", "H1", 500, "Mendonorkan darah, memulihkan satu sekutu."],
-  ["Ledakan Pembuluh Darah", "XA", 1500, "Pembuluh darah meledak, seluruh musuh dicek."]
-]);
-
 C("steven", "Steven", "Pernafasan Bambu", "Breathing", "Junior", "🎋", { hp: 880, atk: 148, def: 65 }, [
   ["Tusukan Bambu", "A1", 200, "Tusukan bambu ke satu musuh."],
   ["Putaran Bambu Ganda", "AA", 300, "Putaran bambu ke seluruh musuh."],
@@ -525,16 +478,7 @@ C("steven", "Steven", "Pernafasan Bambu", "Breathing", "Junior", "🎋", { hp: 8
   ["Hukuman Bambu Runcing", "A1", 1500, "Hukuman bambu runcing ke satu musuh."]
 ]);
 
-C("gloo", "Gloo", "Pernafasan Slime", "Breathing", "Junior", "🟢", { hp: 870, atk: 148 }, [
-  ["Slime Menjalar", "AA", 300, "Slime menjalar ke seluruh musuh."],
-  ["Pantulan Slime", "SHS", 700, "Tubuh slime memantul: perisai 2 giliran, dan damage yang diterima Gloo dipantulkan ke SEMUA tim penyerang, dibagi rata.", { reflect: [1.0, 2, "spread"] }],
-  ["Penjara Slime", "S1", 0, "Satu musuh terperangkap slime 3 giliran.", { stun: 3 }],
-  ["Tebasan Slime Berpantul", "AA", 500, "Tebasan slime berpantul ke seluruh musuh."],
-  ["Pecahan Slime", "BS", 0, "Gloo memecah diri, damage 2x untuk 1 serangan.", { buf: ["attack", 1.0, 1] }],
-  ["Pengendalian Slime", "A1", 300, "Mengendalikan slime, musuh terkunci 3 giliran.", { stun: 3 }]
-]);
-
-C("lucario", "Lucario", "Sihir Ledakan", "Magic", "Junior", "💥", { hp: 820, mana: 480, atk: 155 }, [
+C("lucaria", "Lucaria", "Sihir Ledakan", "Magic", "Junior", "💥", { hp: 820, mana: 480, atk: 155 }, [
   ["Pin Granat Lepas", "BS", 0, "Pin granat dilepas, damage naik 30% selama 3 giliran.", { buf: ["attack", 0.3, 3] }],
   ["Meledak", "A1", 500, "Ledakan ke satu musuh."],
   ["Landmine", "A1", 700, "Ranjau darat ke satu musuh."],
@@ -552,9 +496,6 @@ C("jeff", "Jeff", "Pernafasan Air", "Breathing", "Junior", "🌊", { hp: 850, at
   ["Pembentukan Tsunami", "AA", 800, "Tsunami raksasa menghantam seluruh musuh. Musuh tidak bisa bermain 1x.", { stun: 1 }]
 ]);
 
-/* ============================================================
-   SENIOR (x1,2) - Ability Classroom II
-   ============================================================ */
 C("ficarne", "Ficarne", "Pernafasan Bayangan", "Breathing", "Senior", "🌑", { hp: 850, atk: 155 }, [
   ["Blackning", "A1", 300, "Serangan bayangan cepat."],
   ["Crazy Kick", "A1", 400, "Tendangan gila ke satu musuh."],
@@ -562,15 +503,6 @@ C("ficarne", "Ficarne", "Pernafasan Bayangan", "Breathing", "Senior", "🌑", { 
   ["Pasukan Bayangan", "AA", 500, "Pasukan bayangan menyerang seluruh musuh. Kalau musuh tinggal 1, damage +50%.", { soloBonus: 0.5 }] /* TEBAKAN: besar bonus */,
   ["Pedang Makhluk Bayangan", "A1", 1200, "Pedang makhluk bayangan ke satu musuh."],
   ["Shadow Mode", "BS", 0, "Damage 1,5x selama 4 giliran.", { buf: ["attack", 0.5, 4] }]
-]);
-
-C("garan", "Garan", "Sihir Gravitasi", "Magic", "Senior", "🌌", { hp: 830, mana: 480, atk: 150 }, [
-  ["Perisai Gravitasi", "SHS", 0, "Tidak bisa diserang 1 giliran.", { sh: "absolute", turns: 1 }],
-  ["Tekanan Gravitasi", "AA", 300, "Tekanan gravitasi ke seluruh musuh."],
-  ["Pusaran Gravitasi", "AA", 500, "Pusaran gravitasi ke seluruh musuh."],
-  ["Tumbukan Gravitasi", "A1", 700, "Tumbukan gravitasi ke satu musuh."],
-  ["Gravitasi Kerut", "A1", 900, "Gravitasi mengerut menekan satu musuh."] /* MENUNGGU: arti "-200" di kartu */,
-  ["Zona Gravitasi", "AA", 300, "Zona gravitasi ke seluruh musuh + damage berjalan 3 giliran. Lempar dadu: 1 = zona melemah (damage x0,5, tanpa damage berjalan), 2-3 = normal, 4-5 = damage x1,5, 6 = GRAVITASI RUNTUH (damage x2 dan seluruh musuh tidak bisa bermain 1x).", { poison: [0.5, 3], dice: true }]
 ]);
 
 C("vlad", "Vlad", "Pernafasan Pasir", "Breathing", "Senior", "🏜️", { hp: 870, atk: 150 }, [
@@ -582,13 +514,13 @@ C("vlad", "Vlad", "Pernafasan Pasir", "Breathing", "Senior", "🏜️", { hp: 87
   ["Ledakan Gurun", "DA", 0, "Seluruh musuh Blind selama 3 giliran: tidak bisa memilih target.", { blind: 3 }]
 ]);
 
-C("lylia", "Lylia", "Pernafasan Cinta", "Breathing", "Senior", "💗", { hp: 830, atk: 148 }, [
-  ["Acara Manten", "HA", 250, "Acara manten, seluruh tim pulih."] /* MENUNGGU: bonus pengantin */,
-  ["Di-Putusin Pacar", "BS", 0, "Lylia marah, damage naik 40% selama 2 giliran.", { buf: ["attack", 0.4, 2] }],
-  ["Tampil Penuh Pesona", "SA", 0, "Musuh terpesona, tidak bisa bermain 2 giliran.", { stun: 2 }],
-  ["Daring", "H1", 1000, "Memulihkan satu sekutu (kartu: tidak untuk Lylia sendiri)."],
-  ["Cinta Palsu", "A1", 500, "Cinta palsu, musuh sedih (damage -30%) 3 giliran.", { deb: ["attack", 0.3, 3] }],
-  ["Kiss [Buff]", "B1", 0, "Satu sekutu damage 2x selama 2 giliran.", { buf: ["attack", 1.0, 2] }]
+C("garan", "Garan", "Sihir Gravitasi", "Magic", "Senior", "🌌", { hp: 830, mana: 480, atk: 150 }, [
+  ["Perisai Gravitasi", "SHS", 0, "Tidak bisa diserang 1 giliran.", { sh: "absolute", turns: 1 }],
+  ["Tekanan Gravitasi", "AA", 300, "Tekanan gravitasi ke seluruh musuh."],
+  ["Pusaran Gravitasi", "AA", 500, "Pusaran gravitasi ke seluruh musuh."],
+  ["Tumbukan Gravitasi", "A1", 700, "Tumbukan gravitasi ke satu musuh."],
+  ["Gravitasi Kerut", "A1", 900, "Gravitasi mengerut menekan satu musuh."] /* MENUNGGU: arti "-200" di kartu */,
+  ["Zona Gravitasi", "AA", 300, "Zona gravitasi ke seluruh musuh + damage berjalan 3 giliran. Lempar dadu: 1 = zona melemah (damage x0,5, tanpa damage berjalan), 2-3 = normal, 4-5 = damage x1,5, 6 = GRAVITASI RUNTUH (damage x2 dan seluruh musuh tidak bisa bermain 1x).", { poison: [0.5, 3], dice: true }]
 ]);
 
 C("clefa", "Clefa", "Sihir Segel", "Magic", "Senior", "🔏", { hp: 830, mana: 480, atk: 150 }, [
@@ -600,9 +532,6 @@ C("clefa", "Clefa", "Sihir Segel", "Magic", "Senior", "🔏", { hp: 830, mana: 4
   ["Segel Mata Iblis", "D1", 0, "Menyegel skill 6 satu musuh sampai Clefa kalah.", { seal: { slot: 6, turns: "caster" } }]
 ]);
 
-/* ============================================================
-   MASTER (x2,1) - Ability Classroom III
-   ============================================================ */
 C("victor", "Victor", "Sihir Hitam", "Magic", "Master", "🕷️", { hp: 860, mana: 470, atk: 152 }, [
   ["Muntah Paku", "A1", 400, "Muntah paku ke satu musuh."],
   ["Perobekan Organ Dalam", "A1", 700, "Merobek organ dalam satu musuh."],
@@ -612,25 +541,7 @@ C("victor", "Victor", "Sihir Hitam", "Magic", "Master", "🕷️", { hp: 860, ma
   ["Pengendalian Jiwa Musuh", "A1", 1300, "Mengendalikan jiwa satu musuh: musuh itu dilukai oleh kekuatan serangannya sendiri (ATK musuh x2,2).", { sp: "soulcontrol" }]
 ]);
 
-C("kanae", "Kanae", "Orchid Growing Confer", "Confer", "Master", "🌺", { hp: 850, mana: 460, atk: 150 }, [
-  ["Tebasan Cahaya Anggrek", "A1", 400, "Tebasan cahaya anggrek."],
-  ["Cahaya Anggrek Penyilauan", "AA", 400, "Cahaya anggrek menyilaukan seluruh musuh."],
-  ["Tusukan Anggrek Beracun", "A1", 300, "Tusukan beracun, racun x3.", { poison: [0.33, 3] }],
-  ["Anggrek Kibasan", "AA", 600, "Kibasan anggrek ke seluruh musuh."],
-  ["Penyengat Aroma", "AA", 900, "Aroma menyengat ke seluruh musuh."],
-  ["Anggerek Raksasa", "A1", 1200, "Anggrek raksasa menghantam satu musuh."] /* MENUNGGU: arti "-400" di kartu */
-]);
-
-C("clay", "Clay", "Imitation Confer", "Confer", "Master", "🎭", { hp: 850, mana: 460, atk: 150 }, [
-  ["Serangan Basic", "A1", 300, "Serangan dasar."],
-  ["Meniru Damage Musuh yang Diterima", "SHS", 700, "Clay meniru damage terakhir yang ia terima menjadi perisai sebesar itu (minimal perisai dasar) selama 2 giliran.", { sp: "mimicshield" }],
-  ["Meniru Skill Musuh Setelahnya", "BS", 0, "Clay bersiap: skill berikutnya yang dipakai musuh langsung ditiru dan dipakai balik oleh Clay (gratis).", { sp: "mimicnext" }],
-  ["Meniru Skill Musuh Sebelumnya", "A1", 500, "Clay meniru skill terakhir yang dipakai musuh, memakai kekuatan Clay sendiri. Kalau musuh belum memakai skill, jadi serangan biasa.", { sp: "mimicprev" }],
-  ["Penggandaan Damage yang Diterima", "A1", 0, "Melipatgandakan 2x damage terakhir yang diterima Clay, lalu dihantamkan ke satu musuh.", { sp: "doubleback" }],
-  ["Peniruan Plek Skill Musuh", "D1", 0, "Meniru SEMUA skill satu musuh selama 4 kesempatan: Clay punya 12 skill (6 miliknya + 6 tiruan).", { sp: "mimicall" }]
-]);
-
-C("emmanuel", "Emmanuel", "Pernafasan Bintang", "Breathing", "Master", "⭐", { hp: 850, atk: 152 }, [
+C("emanuel", "Emanuel", "Pernafasan Bintang", "Breathing", "Master", "⭐", { hp: 850, atk: 152 }, [
   ["Komar Kamit", "AA", 100, "Komat-kamit memanggil bintang kecil."],
   ["Tebasan Mager", "A1", 300, "Tebasan bintang ke satu musuh."],
   ["Debu-Debu Bintang", "AA", 500, "Debu bintang ke seluruh musuh."],
@@ -648,77 +559,31 @@ C("dinara", "Dinara", "Pernafasan Bunga", "Breathing", "Master", "🌼", { hp: 8
   ["Sweet Garden", "HA", 2400, "Taman manis: pemulihan total besar dibagi rata ke seluruh tim yang hidup, lalu timmu main lagi (musuh melewatkan 1 giliran).", { sp: "poolheal", extra: 1 }]
 ]);
 
-C("marcel", "Marcel", "Camera Artifact", "Artifact", "Master", "📷", { hp: 840, mana: 460, atk: 150 }, [
-  ["Satu Dua...", "A1", 500, "Jepretan ke satu musuh."],
-  ["Selfie Bro", "B1", 0, "Satu sekutu damage naik 50% selama 2 giliran.", { buf: ["attack", 0.5, 2] }],
-  ["Kubikin Stiker Muka Lu", "A1", 600, "Stiker wajah ke satu musuh."],
-  ["Zoom Out", "BA", 0, "Seluruh tim damage naik 30% selama 2 giliran.", { buf: ["attack", 0.3, 2] }],
-  ["Zoom In", "BA", 0, "Seluruh tim damage 2x untuk 1 serangan.", { buf: ["attack", 1.0, 1] }],
-  ["Zona Area Screenshot", "SA", 0, "Zona screenshot, seluruh musuh stun 2 giliran. Hanya bisa dipakai 1x per pertarungan.", { stun: 2, once: true }]
-]);
-
-/* ============================================================
-   SOVEREIGN (x1,4) - Foreign Rebels I
-   ============================================================ */
-C("napoleon", "Napoleon", "Sihir Cermin", "Magic", "Sovereign", "🪟", { hp: 850, mana: 470, atk: 150 }, [
+C("julian", "Julian", "Sihir Cermin", "Magic", "Sovereign", "🪟", { hp: 850, mana: 470, atk: 150 }, [
   ["Serpihan Kaca", "AA", 300, "Serpihan kaca ke seluruh musuh."],
   ["Conceal", "SHS", 0, "Tidak bisa diserang selama 2 giliran.", { sh: "absolute", turns: 2 }],
   ["Pemecahan Cermin", "A1", 400, "Cermin pecah, musuh tidak bisa bermain 1x.", { stun: 1 }],
-  ["Bayangan Cermin", "BS", 0, "Bayangan cermin menahan setengah damage yang mengenai Napoleon selama 2 giliran.", { dmgReduce: [0.5, 2] }],
+  ["Bayangan Cermin", "BS", 0, "Bayangan cermin menahan setengah damage yang mengenai Julian selama 2 giliran.", { dmgReduce: [0.5, 2] }],
   ["Matahari Silau Pantulan", "AA", 500, "Pantulan matahari ke seluruh musuh."],
-  ["Cermin Kutukan", "BS", 0, "Selama 3 putaran, damage apa pun yang mengenai Napoleon dipantulkan penuh ke penyerangnya.", { sp: "mirror" }]
+  ["Cermin Kutukan", "BS", 0, "Selama 3 putaran, damage apa pun yang mengenai Julian dipantulkan penuh ke penyerangnya.", { sp: "mirror" }]
 ]);
 
-/* ============================================================
-   ABERATION (x1,8) - Foreign Rebels II
-   ============================================================ */
-C("danzo", "Danzo", "Obsidian Mutation", "Mutation", "Aberation", "🖤", { hp: 860, atk: 152 }, [
-  ["Tebasan Obsidian Hitam", "A1", 400, "Tebasan obsidian hitam."],
-  ["Tebasan Obsidian Tajam", "A1", 600, "Tebasan obsidian tajam (500 + 100)."],
-  ["Penajaman Obsidian Tahap Pertama", "BS", 0, "Damage naik 30% selama 3 giliran.", { buf: ["attack", 0.3, 3] }],
-  ["Penajaman Obsidian Tahap Kedua", "BS", 0, "Damage naik 60% selama 3 giliran.", { buf: ["attack", 0.6, 3] }],
-  ["Denruman Lahar", "A1", 600, "Lahar menerjang, musuh tidak bisa bermain 1x.", { stun: 1 }],
-  ["Pasukan Alien", "AA", 200, "Pasukan alien menyerang seluruh musuh terus-menerus selama Danzo masih hidup.", { poison: [0.33, 8], whileAlive: true }]
+C("loid", "Loid", "Sihir Black Hole", "Magic", "Pluto", "🕳️", { hp: 850, mana: 480, atk: 150, def: 70, spd: 38 }, [
+  ["Black Hole Basic", "A1", 300, "Black hole kecil menghantam satu musuh."],
+  ["Penarikan Kasar", "S1", 0, "Menarik paksa satu musuh: di kesempatan berikutnya musuh itu harus menyerang Loid.", { sp: "pull" }],
+  ["Daya Tarik Black Hole", "BS", 0, "Black hole menyedot serangan musuh berikutnya (damage apa pun) sehingga seluruhnya mengenai Loid.", { sp: "suck" }],
+  ["Letupan Black Hole", "A1", 700, "Letupan black hole menjangkau 2 musuh: yang dipilih dan musuh di sebelahnya.", { also: 1 }],
+  ["Black Hole Penyedot", "AA", 800, "Hisapan lalu ledakan menghantam seluruh musuh."],
+  ["Black Hole", "AA", 50, "Memunculkan black hole kecil (50) yang belum meledak dan membesar 2x lipat tiap putaran timmu (maks 1600). Pakai skill ini lagi untuk meledakkannya: damage ke seluruh musuh sebesar ukuran black hole. Kalau Loid kalah, black hole lenyap.", { sp: "blackhole" }]
 ]);
 
-C("milhyea", "Milhyea", "Pembidik Artifact", "Artifact", "Aberation", "🎯", { hp: 840, mana: 460, atk: 152 }, [
-  ["Bidikan Tepat", "A1", 400, "Bidikan tepat ke satu musuh, menembus pertahanan.", { ignoreDef: true }],
-  ["Penguncian Target", "DA", 0, "Mengunci seluruh target: pertahanan musuh turun 40% dan mereka TERKUNCI selama 3 giliran.", { deb: ["defense", 0.4, 3], lockOn: 3 }],
-  ["Accuration Bullet", "A1", 700, "Peluru akurat ke satu musuh, menembus pertahanan.", { ignoreDef: true }],
-  ["Golden Bullet", "A1", 500, "Peluru emas menembus pertahanan, musuh tidak bisa bermain 1x.", { stun: 1, ignoreDef: true }],
-  ["Headshot", "X1", 1900, "Tembakan kepala."],
-  ["Deadly Eye", "A1", 1300, "Mata maut menembus pertahanan. Hanya bisa dipakai ke musuh yang sudah TERKUNCI (skill 2).", { ignoreDef: true, needsLock: true }]
-], { note: "Semua serangan Milhyea menembus pertahanan (anti-defense)." });
-
-
-/* ============================================================
-   VANGUARD (x2,6) - Imperium Military I
-   ============================================================ */
-C("mircea", "Mircea", "Pernafasan Lahar (Volcano)", "Breathing", "Vanguard", "🌋", { hp: 870, atk: 152 }, [
+C("mircea", "Mircea", "Sihir Lahar", "Magic", "Vanguard", "🌋", { hp: 870, atk: 152 }, [
   ["Mata Air Lahar", "AA", 200, "Mata air lahar ke seluruh musuh."],
   ["Semburan Lava", "A1", 600, "Semburan lava ke satu musuh."], /* dari kartu Mircea versi pertama */
   ["Lahar Terjun", "A1", 1000, "Lahar terjun menghantam satu musuh."], /* angka dari kartu Mircea versi pertama */
   ["Penciptaan Gempa", "SA", 0, "Gempa menyetrum seluruh musuh, tidak bisa bermain 1x.", { stun: 1 }],
   ["Bebatuan Lahar Penaklukan", "AA", 1000, "Bebatuan lahar ke seluruh musuh."],
   ["Suhu Kiamat", "AA", 400, "Suhu kiamat membakar seluruh musuh selama 4 giliran.", { burn: [0.67, 4] }]
-]);
-
-C("zelonc", "Zelonc", "Elektro Confer", "Confer", "Vanguard", "🔌", { hp: 850, mana: 460, atk: 150, spd: 40 }, [
-  ["Cidori", "A1", 500, "Cidori menusuk satu musuh."],
-  ["Electric Ball", "AA", 400, "Bola listrik ke seluruh musuh."],
-  ["Mati Lampu", "SA", 0, "Mati lampu, seluruh musuh tidak bisa bermain 2 giliran.", { stun: 2 }],
-  ["Mencolek Mata Musuh", "A1", 700, "Mencolek mata, musuh tidak bisa bermain 1x.", { stun: 1 }],
-  ["Gempa Listrik", "AA", 900, "Gempa listrik ke seluruh musuh."],
-  ["Zelonc Disambar Petir", "BS", 0, "Damage 2x untuk 1 serangan.", { buf: ["attack", 1.0, 1] }]
-]);
-
-C("simon", "Simon Reinbert", "Pernafasan Bulan", "Breathing", "Vanguard", "🌙", { hp: 860, atk: 152 }, [
-  ["Tebasan Bulan Sabit", "AA", 400, "Bulan sabit menjangkau 3 musuh.", { n: 3 }],
-  ["Kilauan Pedang Cahaya Bulan Purnama", "SA", 0, "Seluruh musuh tidak bisa bermain 1x.", { stun: 1 }],
-  ["Putaran Bulan Alat Penggal Tajam", "A1", 1000, "Alat penggal bulan ke satu musuh."],
-  ["Bulan Ramadhan Penuh Berkah", "HA", 500, "Berkah bulan memulihkan seluruh tim."],
-  ["Putaran Bulan Malapetaka", "AA", 900, "Bulan malapetaka ke seluruh musuh."],
-  ["Kekejaman Masa Bulan Terakhir", "AA", 1100, "Bulan terakhir ke seluruh musuh."]
 ]);
 
 C("ruben", "Ruben", "Sihir Rintangan (Obstacle)", "Magic", "Vanguard", "🧱", { hp: 950, mana: 480, atk: 145, def: 80 }, [
@@ -730,68 +595,15 @@ C("ruben", "Ruben", "Sihir Rintangan (Obstacle)", "Magic", "Vanguard", "🧱", {
   ["Barrier Absolute", "SHA", 0, "Seluruh tim kebal mutlak selama 2 giliran.", { sh: "absolute", turns: 2 }]
 ]);
 
-/* ============================================================
-   SENTINEL (x2,9) - Imperium Military II
-   ============================================================ */
-C("annerose", "Annerose", "Sihir Kutukan", "Magic", "Sentinel", "☠️", { hp: 850, mana: 470, atk: 150 }, [
-  ["Mengutuk Gerakan", "S1", 0, "Membatalkan gerakan satu musuh, tidak bisa bermain 1x.", { stun: 1 }],
-  ["Santet", "A1", 400, "Santet ke satu musuh."],
-  ["Devil Conjurer", "A1", 500, "Kutukan setan, racun berjalan 3 giliran.", { poison: [0.5, 3] }],
-  ["Mendekatkan Kematian", "A1", 500, "Curse of Death mendekat: satu musuh kena damage dan tanda kematian. Tiap tanda menaikkan batas eksekusi Curse of Death (skill 6) ke musuh itu +25% (maks 4 tanda).", { deathMark: true }],
-  ["Pengutukan Jiwa", "S1", 0, "Satu musuh tidak bisa bergerak 4 giliran.", { stun: 4 }],
-  ["Curse of Death", "X1", 2000, "Target mati seketika saat HP rendah. Batasnya naik +25% per tanda kematian (skill 4).", { markExec: true }]
+C("liora", "Liora", "Sihir Anggrek", "Magic", "Master", "🌺", { hp: 850, mana: 460, atk: 150 }, [
+  ["Tebasan Cahaya Anggrek", "A1", 400, "Tebasan cahaya anggrek."],
+  ["Cahaya Anggrek Penyilauan", "AA", 400, "Cahaya anggrek menyilaukan seluruh musuh."],
+  ["Tusukan Anggrek Beracun", "A1", 300, "Tusukan beracun, racun x3.", { poison: [0.33, 3] }],
+  ["Anggrek Kibasan", "AA", 600, "Kibasan anggrek ke seluruh musuh."],
+  ["Penyengat Aroma", "AA", 900, "Aroma menyengat ke seluruh musuh."],
+  ["Anggerek Raksasa", "A1", 1200, "Anggrek raksasa menghantam satu musuh."] /* MENUNGGU: arti "-400" di kartu */
 ]);
 
-C("loki", "Loki Maurer", "Sihir Skala", "Magic", "Sentinel", "⚖️", { hp: 850, mana: 480, atk: 150 }, [
-  ["Penekanan Mana Musuh", "SA", 0, "Menekan mana: seluruh musuh pengguna SIHIR tidak bisa bermain 2 giliran.", { stun: 2, onlyMagic: true }],
-  ["Tekanan Gravitasi", "SA", 0, "Seluruh musuh tidak bisa bergerak 2 giliran.", { stun: 2 }],
-  ["Gravitasi Jatuh", "A1", 800, "Gravitasi jatuh menimpa satu musuh."],
-  ["Kelipatan Pertahanan", "BA", 0, "Penguatan fisik: HP (sisa dan max) seluruh tim jadi 2x lipat selama 3 giliran. Setelah habis, sisa HP dibagi 2 lagi.", { sp: "hpx2", turns: 3 }],
-  ["Sihir Misterius", "B1", 0, "Seluruh ability (ATK, DEF, SPD) satu sekutu jadi 2x selama 2 giliran, tapi Loki tidak bisa bermain 2 giliran.", { bufs: [["attack", 1.0, 2], ["defense", 1.0, 2], ["speed", 1.0, 2]], selfStun: 2 }],
-  ["Penghakiman Tidak Adil", "DA", 0, "Seluruh ability musuh jadi 0,5x dan seluruh ability timmu jadi 1,5x selama 3 giliran.", { debs: [["attack", 0.5, 3], ["defense", 0.5, 3], ["speed", 0.5, 3]], teamBufs: [["attack", 0.5, 3], ["defense", 0.5, 3], ["speed", 0.5, 3]] }]
-]);
-
-C("kaiser", "Kaiser", "Ice Confer", "Confer", "Sentinel", "🧊", { hp: 950, mana: 480, atk: 148, def: 80 }, [
-  ["Pembekuan Ruang Serangan", "SHS", 0, "Membekukan ruang di sekitar Kaiser: serangan apa pun hancur, kebal 1 giliran.", { sh: "absolute", turns: 1 }],
-  ["Kristal Menjalar", "A1", 700, "Kristal es menghantam satu musuh lalu menjalar ke musuh di sebelahnya.", { also: 1 }],
-  ["Pembekuan Udara", "AA", 1100, "Pembekuan udara ke seluruh musuh."],
-  ["Tembok Kutub", "SHA", 4000, "Perisai 4000 untuk seluruh tim sampai hancur.", { sh: "amount" }],
-  ["Pembekuan Ruang Waktu", "SA", 0, "Time Frozen: giliran musuh dicuri 3 kali (timmu jalan terus). Bukan stun: musuh tetap bisa kena damage, racun/bakar tetap jalan.", { sp: "timelock", lock: 3 }],
-  ["Pembentangan Kerajaan Iceland", "AA", 1000, "Kerajaan es terbentang ke seluruh musuh: damage, lalu SEMUA stat musuh (ATK, DEF, SPD) turun sebesar 50% dari energi yang dipakai skill ini, selama 3 giliran.", { nerf: { stats: ["attack", "defense", "speed"], ratio: 0.5, turns: 3 } }]
-]);
-
-/* ============================================================
-   DEVIL (x3,2) - Gehenna Abyssal II
-   ============================================================ */
-C("neobert", "Neobert", "Lightning Darkness Mutation", "Mutation", "Devil", "🌩️", { hp: 860, atk: 152 }, [
-  ["Scary Haze", "A1", 200, "Kabut menakutkan ke satu musuh (damage kecil). Afsoul +1.", { afsoul: 1 }],
-  ["Petir Penghancur", "A1", 500, "Petir penghancur ke satu musuh. Afsoul +1.", { afsoul: 1 }],
-  ["Sambaran Lima Sisi", "A1", 1000, "Sambaran petir lima sisi ke satu musuh. Afsoul +1.", { afsoul: 1 }],
-  ["Ketakutan Rakyat", "DA", 0, "Ketakutan menyebar, damage seluruh musuh turun 40% selama 3 giliran.", { deb: ["attack", 0.4, 3] }],
-  ["Ledakan Petir Hitam", "AA", 500, "Petir hitam meledak di seluruh musuh. Afsoul +4 (hanya +1 kalau musuh tinggal 1).", { afsoul: 4, afsoulSolo: 1 }],
-  ["NIGHTMARE", "SA", 0, "Seluruh musuh Blind sebanyak stack Afsoul dan giliran musuh dicuri sebanyak itu juga. Lalu Afsoul kembali ke 0. Biaya 60% max Energy.", { sp: "nightmare", pct: 0.6 }]
-]);
-
-C("qmark", "?", "Weather Report Confer", "Confer", "Devil", "🌦️", { hp: 850, mana: 460, atk: 150, spd: 40 }, [
-  ["Cuaca Dingin", "AA", 100, "Udara dingin melukai seluruh musuh dan membekukan mereka 1 kesempatan (tidak bisa bermain).", { stun: 1 }],
-  ["Cuaca Cerah", "HA", 400, "Matahari cerah memulihkan HP seluruh tim."],
-  ["Cuaca Panas Menyengat", "AA", 500, "Panas menyengat melukai seluruh musuh."],
-  ["Cuaca Hujan Petir", "AA", 400, "Petir menyambar NETRAL: semua karakter di arena terkena, kawan maupun lawan (kecuali ? sendiri).", { neutral: true }], /* TEBAKAN: arti "netral" */
-  ["Cuaca Badai Gelap", "AA", 700, "Badai gelap menghantam seluruh musuh."],
-  ["Cuaca Berantakan", "AA", 1000, "Cuaca kacau balau menghantam seluruh musuh."]
-]);
-
-/* ============================================================
-   PLUTO (x3, tanpa kedudukan)
-   ============================================================ */
-C("loid", "Loid", "Sihir Black Hole", "Magic", "Pluto", "🕳️", { hp: 850, mana: 480, atk: 150, def: 70, spd: 38 }, [
-  ["Black Hole Basic", "A1", 300, "Black hole kecil menghantam satu musuh."],
-  ["Penarikan Kasar", "S1", 0, "Menarik paksa satu musuh: di kesempatan berikutnya musuh itu harus menyerang Loid.", { sp: "pull" }],
-  ["Daya Tarik Black Hole", "BS", 0, "Black hole menyedot serangan musuh berikutnya (damage apa pun) sehingga seluruhnya mengenai Loid.", { sp: "suck" }],
-  ["Letupan Black Hole", "A1", 700, "Letupan black hole menjangkau 2 musuh: yang dipilih dan musuh di sebelahnya.", { also: 1 }],
-  ["Black Hole Penyedot", "AA", 800, "Hisapan lalu ledakan menghantam seluruh musuh."],
-  ["Black Hole", "AA", 50, "Memunculkan black hole kecil (50) yang belum meledak dan membesar 2x lipat tiap putaran timmu (maks 1600). Pakai skill ini lagi untuk meledakkannya: damage ke seluruh musuh sebesar ukuran black hole. Kalau Loid kalah, black hole lenyap.", { sp: "blackhole" }]
-]);
 
 /* Semua karakter (termasuk 5 karakter lama di characters.js) sudah masuk:
    tetapkan biaya energi dari besar kegunaan tiap skill. */

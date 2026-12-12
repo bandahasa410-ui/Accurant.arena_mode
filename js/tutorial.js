@@ -90,7 +90,7 @@ const TUT_STAGES = [
   },
   {
     bg: "duel", title: "Tahap 4 · Dua Lawan Dua",
-    foes: function () { return [tutChar("char_oleander"), tutChar("char_peter")]; }, bag: true,
+    foes: function () { return [tutChar("char_jeff"), tutChar("char_peter")]; }, bag: true,
     intro: [
       "Konsep 2 lawan 2: kedua tim bergantian, tiap giliran satu karakter bergerak.",
       "Habisi dulu musuh yang HP-nya paling tipis, supaya serangan yang datang ke timmu berkurang.",
