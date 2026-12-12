@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="css/profil.css">
   <link rel="stylesheet" href="css/v22.css">
   <link rel="stylesheet" href="css/v23.css">
+  <link rel="stylesheet" href="css/v24.css">
 </head>
 <body>
 
@@ -105,19 +106,21 @@
          di kanan, ikon kecil di pojok kanan bawah.
          Id tombol lama dipertahankan supaya main.js tetap jalan. -->
     <div class="lobby-left">
-      <button class="lobby-tab" id="home-shop-btn" aria-label="Toko"><span class="lt-art lt-art-shop"></span><svg class="ic"><use href="#ic-shop"/></svg><span class="lt-label">Toko</span></button>
-      <button class="lobby-tab" id="home-museum-btn" aria-label="Museum"><span class="lt-art lt-art-museum"></span><svg class="ic"><use href="#ic-museum"/></svg><span class="lt-label">Museum</span></button>
-      <button class="lobby-kamar" id="home-kamar-btn" aria-label="Kamar"><span class="lk-art"></span><span class="lk-body"><svg class="ic"><use href="#ic-bed"/></svg><span class="lk-label">Kamar</span><span class="lk-sub">Profil, catatan &amp; absen</span></span></button>
+      <button class="hm-nav" id="home-shop-btn" aria-label="Toko"><span class="hm-art hm-art-shop"></span><span class="hm-ic"><svg class="ic"><use href="#ic-shop"/></svg></span><span class="hm-txt"><span class="hm-label">Toko</span><span class="hm-sub">Ramuan &amp; artefak</span></span><span class="hm-chev">›</span></button>
+      <button class="hm-nav" id="home-museum-btn" aria-label="Museum"><span class="hm-art hm-art-museum"></span><span class="hm-ic"><svg class="ic"><use href="#ic-museum"/></svg></span><span class="hm-txt"><span class="hm-label">Museum</span><span class="hm-sub">Pameran artefak</span></span><span class="hm-chev">›</span></button>
+      <button class="hm-nav" id="home-kamar-btn" aria-label="Kamar"><span class="hm-art hm-art-kamar"></span><span class="hm-ic"><svg class="ic"><use href="#ic-bed"/></svg></span><span class="hm-txt"><span class="hm-label">Kamar</span><span class="hm-sub">Profil &amp; absen</span></span><span class="hm-chev">›</span></button>
     </div>
 
     <div class="lobby-play">
-      <button class="lobby-pergi" id="home-pergi-btn" aria-label="Pergi">
-        <span class="lp-art"></span>
-        <span class="lp-body"><svg class="ic ic-lg"><use href="#ic-go"/></svg><span class="lp-label">Pergi</span><span class="lp-sub">Petualangan · Arena</span></span>
+      <button class="hm-pergi" id="home-pergi-btn" aria-label="Pergi">
+        <span class="hm-pergi-art"></span>
+        <span class="hm-pergi-body"><svg class="ic"><use href="#ic-go"/></svg><span class="hm-pergi-label">Pergi</span><span class="hm-pergi-sub">Petualangan · Arena</span></span>
       </button>
-      <button class="lobby-masuk" id="home-masuk-btn" aria-label="Masuk Akademi Sihir">
-        <span class="lm-art"></span>
-        <span class="lm-body"><span class="lm-label">Masuk</span><span class="lm-sub">Akademi Sihir</span></span>
+      <button class="hm-masuk" id="home-masuk-btn" aria-label="Masuk Akademi Sihir">
+        <span class="hm-art hm-art-akademi"></span>
+        <span class="hm-ic"><svg class="ic"><use href="#ic-book"/></svg></span>
+        <span class="hm-txt"><span class="hm-label">Masuk</span><span class="hm-sub">Akademi Sihir</span></span>
+        <span class="hm-chev">›</span>
       </button>
       <!-- tombol lama (disembunyikan): masih dipakai arena.js & uiPatches.js -->
       <button class="hidden" id="home-arena-btn" tabindex="-1" aria-hidden="true">Masuk Arena</button>
@@ -414,6 +417,7 @@
   <script src="js/tutorial.js"></script>
   <script src="js/profil.js"></script>
   <script src="js/v22.js"></script>
+  <script src="js/v24.js"></script>
   <script>
     // Daftarkan service worker (hanya jalan di http/https, bukan file://)
     if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {

@@ -19,19 +19,12 @@
    tercatat otomatis masuk Ability Classroom > Junior.
    ============================================ */
 
+// 12 Des 2026: semua karakter adalah murid Akademi. Tidak ada wilayah lain, tidak ada kedudukan.
 const SHOP_REGIONS = [
-  { id: "ability",   name: "Ability Classroom",  color: "#4aa8ff", ranks: ["Junior", "Senior", "Master"] },
-  { id: "auravania", name: "Imperium Military",  color: "#f0c24a", ranks: ["Vanguard", "Sentinel", "Imperator"] }, // dulu "Auravania Kingdom" (id tetap "auravania")
-  { id: "rebels",    name: "Foreign Rebels",     color: "#ee5b3c", ranks: ["Sovereign", "Aberation", "Insurgent", "Anarch"] },
-  { id: "gehenna",   name: "Gehenna Abyssal",    color: "#b657ff", ranks: ["Abyss", "Devil", "Void"] },
-  { id: "pluto",     name: "Pluto",              color: "#4fe3c8", ranks: [] } // Pluto tanpa kedudukan: semua karakternya langsung tampil
+  { id: "ability", name: "Akademi", color: "#4aa8ff", ranks: [] }
 ];
 
-// rank: 1 = kedudukan pertama, 2 = kedua, 3 = ketiga
-const CHARACTER_PLACEMENT = {
-  char_rumia: { region: "ability", rank: 2 }, // Senior
-  char_nowrt: { region: "ability", rank: 2 }  // Senior
-};
+const CHARACTER_PLACEMENT = {};
 
 // enter = true hanya saat layar baru dibuka / ganti wilayah / ganti kedudukan.
 // Ketuk kartu atau beli TIDAK memutar ulang animasi masuk (supaya tidak berkedip).
@@ -173,12 +166,14 @@ function renderEliteCharacterShop(list) {
   emblem.innerHTML = rgEmblemSvg(region.id);
   top.appendChild(emblem);
   const dots = scEl("div", "rg-dots");
-  for (let i = 1; i <= 3; i++) dots.appendChild(scEl("span", "rg-dot" + (hasRanks && i === rgState.rank ? " on" : "")));
-  top.appendChild(dots);
+  if (hasRanks) {
+    for (let i = 1; i <= 3; i++) dots.appendChild(scEl("span", "rg-dot" + (i === rgState.rank ? " on" : "")));
+    top.appendChild(dots);
+  }
   top.appendChild(scEl("div", "rg-region-title", region.name));
   panel.appendChild(top);
 
-  panel.appendChild(scEl("div", "rg-rankbar", rankName ? rankName.toUpperCase() : (inRank.length > 0 ? "TANPA KEDUDUKAN" : "BELUM TERSEDIA")));
+  panel.appendChild(scEl("div", "rg-rankbar", rankName ? rankName.toUpperCase() : (inRank.length > 0 ? "MURID AKADEMI" : "BELUM TERSEDIA")));
 
   // Nama + peran tetap di atas (tidak ikut tergulir)
   if (selected) {
@@ -257,7 +252,7 @@ function renderEliteCharacterShop(list) {
     const noRankCount = rgCharsIn(region.id).length;
     const b = scEl("button", "rg-rank active" + (noRankCount === 0 ? " locked" : ""));
     b.disabled = true;
-    b.appendChild(scEl("span", "rg-rank-name", noRankCount > 0 ? "Tanpa kedudukan" : "Belum tersedia"));
+    b.appendChild(scEl("span", "rg-rank-name", noRankCount > 0 ? "Murid Akademi" : "Belum tersedia"));
     b.appendChild(scEl("span", "rg-rank-count", noRankCount > 0 ? String(noRankCount) : "🔒"));
     rankBar.appendChild(b);
   }
@@ -288,7 +283,7 @@ function renderEliteCharacterShop(list) {
       card.appendChild(scEl("div", "rg-card-role", c.role));
 
       const foot = scEl("div", "rg-card-foot");
-      foot.appendChild(scEl("span", "rg-card-rank", rankName || c.rank || "")); // Pluto: tanpa tab, pakai nama kedudukan karakter
+      foot.appendChild(scEl("span", "rg-card-rank", rankName || c.role || "")); // tanpa kedudukan: tampilkan kelas (mis. Sihir Api)
       foot.appendChild(scEl("span", "rg-card-power", String(characterPower(c)))); // showcase.js
       card.appendChild(foot);
 

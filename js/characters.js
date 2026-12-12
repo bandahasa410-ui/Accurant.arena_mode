@@ -127,31 +127,7 @@ const CHARACTER_DATABASE = [
     ]
   },
 
-  // ===== ELIT 3: ZAENAL (Pernafasan Ular) =====
-  {
-    id: "char_zaenal",
-    name: "Zaenal",
-    role: "Pernafasan Ular",
-    icon: "🐍",
-    elite: true,
-    price: 1600,
-    maxHP: 900,
-    maxMana: 400,
-    attack: 145,
-    defense: 70,
-    speed: 28,
-    image: EMBLEM_IMG.sword,
-    skills: [
-      { id: "zaenal_s1", name: "Lilitan Piton", type: "single_attack", target: "single_enemy", manaCost: 55, power: 0.90, description: "Lilitan piton meremukkan satu musuh." },
-      { id: "zaenal_s2", name: "Bisa", type: "single_attack", target: "single_enemy", manaCost: 60, power: 0.7, effect: { type: "dot", stat: "poison", percent: 0.17, turns: 3 }, description: "Gigitan berbisa, racun bekerja selama 3 giliran." },
-      { id: "zaenal_s3", name: "Serbuan Ular", type: "area_attack", target: "all_enemies", manaCost: 110, power: 0.9, description: "Kawanan ular menyerbu seluruh musuh." },
-      { id: "zaenal_s4", name: "Anaconda Perusuh", type: "area_attack", target: "all_enemies", manaCost: 140, power: 1.1, description: "Anaconda mengamuk ke seluruh musuh." },
-      { id: "zaenal_s5", name: "Sengatan King Cobra", type: "single_attack", target: "single_enemy", manaCost: 100, power: 0.4, effect: { type: "dot", stat: "poison", percent: 2.0, turns: 1 }, description: "Sengatan kecil, tapi racun besar meledak di giliran berikutnya." },
-      { id: "zaenal_s6", name: "Lahapan Titanoboa", type: "single_attack", target: "single_enemy", manaCost: 240, power: 0, execute: { belowHP: 310 }, description: "Dilahap Titanoboa. Musuh dengan HP di bawah 310 langsung kalah. Kalau syarat tidak terpenuhi, skill hangus." }
-    ]
-  },
-
-  // ===== ELIT 4: RUMIA (Sihir Es) =====
+  // ===== ELIT 3: RUMIA (Sihir Es) =====
   {
     id: "char_rumia",
     name: "Rumia",
@@ -175,7 +151,7 @@ const CHARACTER_DATABASE = [
     ]
   },
 
-  // ===== ELIT 5: ZOEEL (Pernafasan Angin) =====
+  // ===== ELIT 4: ZOEEL (Pernafasan Angin) =====
   {
     id: "char_zoeel",
     name: "Zoeel",

@@ -15,12 +15,10 @@ const IMPERIUM_RANKS = ["Vanguard", "Sentinel", "Imperator"];
 
 // Semua kedudukan terlihat sejak level 1, kecuali kedudukan Imperium Military.
 Object.keys(PROGRESSION.unlockLevel).forEach(function (rank) { PROGRESSION.unlockLevel[rank] = 1; });
-IMPERIUM_RANKS.forEach(function (rank) { PROGRESSION.unlockLevel[rank] = IMPERIUM_UNLOCK_LEVEL; });
+// 12 Des 2026: semua karakter murid Akademi, tidak ada lagi Imperium Military yang terkunci.
 
 function isImperiumCharacter(c) {
-  if (!c) return false;
-  if (typeof rgPlacement === "function" && rgPlacement(c).region === "auravania") return true; // shopRegions.js
-  return IMPERIUM_RANKS.indexOf(c.rank) !== -1;
+  return false;
 }
 
 function isCharacterUnlocked(c) {

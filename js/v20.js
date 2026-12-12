@@ -573,7 +573,7 @@ function renderBerlatih() {
       setPortrait(p, c);
       card.appendChild(p);
       card.appendChild(v20El("span", "bt-char-name", c.name));
-      card.appendChild(v20El("span", "bt-char-rank", c.rank));
+      card.appendChild(v20El("span", "bt-char-rank", c.role || "")); // tanpa kedudukan: tampilkan kelas
       if (idx !== -1) card.appendChild(v20El("span", "bt-char-num", String(idx + 1)));
       card.addEventListener("click", function () {
         const i = berlatih.team.indexOf(c.id);

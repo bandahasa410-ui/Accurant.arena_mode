@@ -62,8 +62,8 @@ const BACA_SECTIONS = [
       { t: "ATK (serang)", d: "Kekuatan serangan. Damage = ATK × kekuatan skill, lalu dikurangi setengah DEF lawan (paling kecil 1). Heal = ATK × kekuatan skill.", ex: "Contoh: ATK 150, skill ×1,6, DEF lawan 60. Damage = 240 − 30 = 210." },
       { t: "DEF (tahan)", d: "Pertahanan. Setengah dari DEF dipotong dari setiap serangan yang diterima." },
       { t: "SPD (cepat)", d: "Kecepatan karakter, ikut menentukan nilai kekuatan karakter. Di pertarungan, cepat dan lambat diatur oleh efek Swiftness dan Slow." },
-      { t: "Kedudukan", d: "Junior, Senior, Sovereign, Aberation, Master, Abyss, Vanguard, Sentinel, Devil, Pluto. Makin tinggi, stat makin besar. Kedudukan tinggi baru terlihat di level akun tertentu." },
-      { t: "Sistem kekuatan", d: "Breathing dan Magic memakai Mana. Artifact memakai Charge. Mutation memakai Energy + Blood Essence. Confer memakai Energy + Resonance. Lihat bagian Energi." }
+      { t: "Murid Akademi", d: "Semua karakter adalah murid Akademi Sihir. Tidak ada guru dan tidak ada kedudukan." },
+      { t: "Sistem kekuatan", d: "Pernafasan (Breathing) dan Sihir (Magic) memakai Mana. Artefak (Artifact) memakai Charge. Lihat bagian Energi." }
     ]; }
   },
   {
@@ -112,9 +112,7 @@ const BACA_SECTIONS = [
     intro: "Setiap sistem kekuatan punya cara sendiri mengisi tenaga.",
     items: function () { return [
       { t: "Mana (Breathing, Magic)", d: "Pulih 10% dari batas maksimal setiap giliran timmu." },
-      { t: "Charge (Artifact)", d: "Bar kuning. Penuh saat mulai, tapi tidak pulih sendiri. Kalau habis, tekan Re-charge (gratis), tunggu " + (typeof CHARGE_WAIT_TURNS !== "undefined" ? CHARGE_WAIT_TURNS : 2) + " putaran, lalu Charge penuh lagi." },
-      { t: "Energy + Blood Essence (Mutation)", d: "Skill 30% lebih hemat. Menyerang mengisi Blood Essence. Kalau tidak dipakai, essence berkurang. Essence penuh = HP pulih setiap giliran tim." },
-      { t: "Energy + Resonance (Confer)", d: "Energy kecil. Setiap skill menambah Resonance, yang berdenyut sendiri tiap 0,2 detik: memberi shield ke diri sendiri dan damage kecil ke semua musuh." }
+      { t: "Charge (Artifact)", d: "Bar kuning. Penuh saat mulai, tapi tidak pulih sendiri. Kalau habis, tekan Re-charge (gratis), tunggu " + (typeof CHARGE_WAIT_TURNS !== "undefined" ? CHARGE_WAIT_TURNS : 2) + " putaran, lalu Charge penuh lagi." }
     ]; }
   },
   {
@@ -145,12 +143,11 @@ const BACA_SECTIONS = [
     id: "mode", icon: "🏆", title: "Mode & Hadiah",
     intro: "Dua cara masuk arena, empat tingkat kesulitan.",
     items: function () { return [
-      { t: "Roulette", d: "Sistem memilih lawan yang setara kedudukan timmu. Hadiah: " + bacaRewardLine(ROULETTE_REWARD) + "." },
+      { t: "Roulette", d: "Sistem memilih lawan yang setara kekuatan timmu. Hadiah: " + bacaRewardLine(ROULETTE_REWARD) + "." },
       { t: "Roster", d: "Kamu pilih 1 sampai 4 karakter dan 1 sampai 4 lawan sendiri. Hadiah: " + bacaRewardLine(ROSTER_REWARD) + ", disesuaikan selisih kekuatan: lawan lemah = hadiah kecil, lawan kuat = hadiah besar." },
       { t: "Kesulitan", d: "Stat musuh tidak berubah. Yang naik adalah kepintaran musuh. Di Hard dan Extreme musuh juga membawa ramuan dan artefak." },
       { t: "Level akun", d: "Musuh ikut menguat mengikuti level akunmu. Sampai level 5 ada bantuan pemula: hadiah lebih besar." },
-      { t: "Musuh mengenali gayamu", d: "Kalau satu karakter dipakai lebih dari 3 kali dalam 10 pertarungan terakhir, musuh makin kuat setiap pemakaian berikutnya. Ganti-ganti karakter supaya tidak terjadi." },
-      { t: "Imperium Military", d: "Terbuka di level akun " + (typeof IMPERIUM_UNLOCK_LEVEL !== "undefined" ? IMPERIUM_UNLOCK_LEVEL : 10) + "." }
+      { t: "Musuh mengenali gayamu", d: "Kalau satu karakter dipakai lebih dari 3 kali dalam 10 pertarungan terakhir, musuh makin kuat setiap pemakaian berikutnya. Ganti-ganti karakter supaya tidak terjadi." }
     ]; }
   },
   {
@@ -158,12 +155,9 @@ const BACA_SECTIONS = [
     intro: "Kemampuan unik milik karakter tertentu.",
     items: function () { return [
       { t: "🎲 Dadu (Garan)", d: "Zona Gravitasi melempar dadu. 1 = damage ×0,5 tanpa damage berjalan · 2–3 = normal · 4–5 = ×1,5 · 6 = ×2 dan semua musuh tidak bisa bermain 1×." },
-      { t: "💀 Tanda Kematian (Annerose)", d: "Setiap tanda menaikkan batas eksekusi Curse of Death 25%, sampai 4 tanda (2×)." },
-      { t: "🎯 Kuncian (Milhyea)", d: "Deadly Eye hanya bisa dipakai ke musuh yang sudah dikunci skill 2." },
-      { t: "👁 Afsoul (Neobert)", d: "Tumpukan ketakutan jiwa. Nightmare memakai semuanya: Blind + mencuri giliran sebanyak tumpukan, lalu kembali ke 0." },
-      { t: "🪞 Cermin Kutukan (Napoleon)", d: "Selama 3 putaran, semua damage yang mengenai karakter ini dipantulkan penuh ke penyerang." },
+      { t: "🪞 Cermin Kutukan (Julian)", d: "Selama 3 putaran, semua damage yang mengenai karakter ini dipantulkan penuh ke penyerang." },
       { t: "🕳 Black Hole (Loid)", d: "Lubang hitam membesar 2× setiap putaran tim Loid (50 sampai 1600). Saat diledakkan, damage ke semua musuh sebanding besarnya." },
-      { t: "↩️ Pantulan (Ruben, Leon, Gloo)", d: "Sebagian atau seluruh damage yang diterima dibalikkan ke penyerang." }
+      { t: "↩️ Pantulan (Ruben, Leon)", d: "Sebagian atau seluruh damage yang diterima dibalikkan ke penyerang." }
     ]; }
   }
 ];
