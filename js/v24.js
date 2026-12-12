@@ -1,7 +1,8 @@
 /* ============================================
    ACCURANT - V24.JS
    Halaman Pergi: tombol persegi panjang di tengah layar, bertumpuk ke bawah
-   (Berpetualang, Bertempur, lalu tujuan yang masih terkunci).
+   (Berpetualang, Bertempur, lalu tujuan yang masih terkunci). Mula-mula hanya
+   Berpetualang yang terlihat utuh; tombol berikutnya muncul saat digulir.
    Menggantikan kartu besar dua kolom di v22.js. Daftar tujuannya tetap
    V22_PERGI (v22.js), jadi menambah tujuan cukup di sana.
    Dimuat setelah v20.js dan v22.js.
@@ -55,5 +56,14 @@ renderPergi = function (screen) { // v22.js
   const menu = v20El("nav", "v24-menu");
   V22_PERGI.forEach(function (d, i) { menu.appendChild(v24MenuBtn(d, i)); });
   wrap.appendChild(menu);
+
+  // Mula-mula hanya tombol paling atas yang terlihat utuh; gulir ke bawah untuk tombol berikutnya.
+  const hint = v20El("div", "v24-hint", "Gulir ke bawah ⌄");
+  wrap.appendChild(hint);
+  menu.addEventListener("scroll", function () {
+    const end = menu.scrollTop + menu.clientHeight >= menu.scrollHeight - 6;
+    menu.classList.toggle("at-end", end);
+    hint.classList.toggle("gone", end);
+  }, { passive: true });
   screen.appendChild(wrap);
 };
