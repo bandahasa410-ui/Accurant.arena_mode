@@ -5,7 +5,7 @@
    - Strategi: ambil dari internet dulu (update langsung terlihat), kalau gagal
      pakai salinan di cache.
    - NAIKKAN CACHE_VERSION setiap rilis supaya cache lama dibersihkan. */
-const CACHE_VERSION = "v17";
+const CACHE_VERSION = "v18";
 const CACHE_NAME = "accurant-arena-" + CACHE_VERSION;
 
 const CORE_FILES = [
@@ -120,6 +120,7 @@ const CORE_FILES = [
   "js/profil.js",
   "js/v22.js",
   "js/v24.js",
+  "js/backButton.js",
 ];
 
 self.addEventListener("install", function (event) {

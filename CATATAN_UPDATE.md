@@ -1,5 +1,11 @@
 # Catatan Update Accurant Arena
 
+## v24.1 (13 Des 2026) · Tombol back HP
+
+| Bagian | Sekarang |
+|---|---|
+| Tombol back HP | Menekan back di HP sekarang kembali ke halaman sebelumnya di game (sama seperti tombol "← ..." di layar), tidak lagi menutup game. Jendela yang terbuka ditutup dulu: menu foto, pangkas foto, Edit Profil, konfirmasi, tas, panel skill. Saat bertarung, back membuka menu jeda; di menu jeda, back = Lanjut. Di tutorial, back = Keluar (dengan konfirmasi). Di Beranda, back pertama memunculkan "Tekan kembali sekali lagi untuk keluar", back kedua dalam 2 detik menutup game. Di laptop, tombol Esc melakukan hal yang sama. Atur di `js/backButton.js`. |
+
 ## v24 (12 Des 2026) · Murid Akademi
 
 | Bagian | Sekarang |
